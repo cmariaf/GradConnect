@@ -130,21 +130,21 @@ async function Reports() {
                   </Link>
                 )}
                 {c && r.targetType !== "user" && (
-                  <ActionButton action={() => setContentHiddenAction(r.targetType as "post" | "reply" | "message", r.targetId, !c.hidden)} success={c.hidden ? "Restored." : "Hidden."}>
+                  <ActionButton action={setContentHiddenAction.bind(null, r.targetType as "post" | "reply" | "message", r.targetId, !c.hidden)} success={c.hidden ? "Restored." : "Hidden."}>
                     {c.hidden ? "Unhide content" : "Hide content"}
                   </ActionButton>
                 )}
                 {c?.authorId && (
-                  <ActionButton action={() => setUserSuspendedAction(c.authorId!, true)} variant="secondary" confirm="Suspend this member? They'll be signed out and can't sign back in." success="Member suspended.">
+                  <ActionButton action={setUserSuspendedAction.bind(null, c.authorId, true)} variant="secondary" confirm="Suspend this member? They'll be signed out and can't sign back in." success="Member suspended.">
                     Suspend author
                   </ActionButton>
                 )}
                 {r.status === "open" && (
                   <>
-                    <ActionButton action={() => resolveReportAction(r.id, "resolved")} variant="primary" success="Resolved.">
+                    <ActionButton action={resolveReportAction.bind(null, r.id, "resolved")} variant="primary" success="Resolved.">
                       Mark resolved
                     </ActionButton>
-                    <ActionButton action={() => resolveReportAction(r.id, "dismissed")} variant="ghost" success="Dismissed.">
+                    <ActionButton action={resolveReportAction.bind(null, r.id, "dismissed")} variant="ghost" success="Dismissed.">
                       Dismiss
                     </ActionButton>
                   </>
@@ -202,10 +202,10 @@ async function Users({ q, meId }: { q: string; meId: string }) {
                 <td className="px-4 py-3">
                   {u.id !== meId && (
                     <div className="flex justify-end gap-1">
-                      <ActionButton action={() => setUserSuspendedAction(u.id, u.status === "active")} variant="ghost" confirm={u.status === "active" ? `Suspend ${u.name || u.email}?` : `Reactivate ${u.name || u.email}?`}>
+                      <ActionButton action={setUserSuspendedAction.bind(null, u.id, u.status === "active")} variant="ghost" confirm={u.status === "active" ? `Suspend ${u.name || u.email}?` : `Reactivate ${u.name || u.email}?`}>
                         {u.status === "active" ? "Suspend" : "Reactivate"}
                       </ActionButton>
-                      <ActionButton action={() => setUserAdminAction(u.id, !u.isAdmin)} variant="ghost" confirm={u.isAdmin ? "Remove admin role?" : "Make this member an admin?"}>
+                      <ActionButton action={setUserAdminAction.bind(null, u.id, !u.isAdmin)} variant="ghost" confirm={u.isAdmin ? "Remove admin role?" : "Make this member an admin?"}>
                         {u.isAdmin ? "Remove admin" : "Make admin"}
                       </ActionButton>
                     </div>
@@ -258,7 +258,7 @@ async function Skills({ q }: { q: string }) {
               <div className="mt-3 space-y-3">
                 <SkillForm skill={{ id: s.id, name: s.name, category: s.category, aliases: s.aliases.join(", ") }} />
                 <ActionButton
-                  action={() => deleteSkillAction(s.id)}
+                  action={deleteSkillAction.bind(null, s.id)}
                   variant="ghost"
                   confirm={`Delete "${s.name}"? It will be removed from ${s.users} profile(s).`}
                   success="Skill deleted."

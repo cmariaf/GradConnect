@@ -5,7 +5,7 @@ import { navCounts } from "@/lib/counts";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/welcome");
   const counts = user.onboarded ? await navCounts(user.id) : { requests: 0, messages: 0 };
   return (
     <div className="flex min-h-dvh flex-col">

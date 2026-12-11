@@ -7,6 +7,7 @@ Almost everything institution-specific lives in **`gradconnect.config.ts`**:
 | `appName`, `tagline` | Name and slogan shown throughout the app and in emails. |
 | `institution.name / shortName / website` | Used on the login page, in CV text and in email footers. |
 | `allowedEmailDomains` | **Who can join.** Only exact domains are accepted (subdomains must be listed separately). Can be overridden with the `ALLOWED_EMAIL_DOMAINS` environment variable. |
+| `contactEmail` | Address for bug reports, shown on the welcome page. |
 | `brandColor` | Main colour for buttons, links and the logo. |
 | `brandColorDark` | Lighter version of `brandColor` used in dark mode. |
 | `accentColor` | Highlight colour for the logo, focus outlines and text selection. |

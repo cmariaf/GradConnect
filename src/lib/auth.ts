@@ -187,7 +187,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 /** For pages: requires a signed-in, onboarded user, otherwise redirects. */
 export async function requireUser(opts: { allowIncompleteProfile?: boolean } = {}): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/welcome");
   if (!user.onboarded && !opts.allowIncompleteProfile) redirect("/onboarding");
   return user;
 }

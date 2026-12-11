@@ -38,6 +38,9 @@ const config = {
    */
   allowedEmailDomains: ["uth.tmc.edu", "mdanderson.org"],
 
+  /** Where people can report bugs or ask questions. Shown on the welcome page. */
+  contactEmail: "gradconnect.gsbs@gmail.com",
+
   /** Main colour used for buttons, links and the logo (any CSS colour). */
   brandColor: "#0b2d5b",
   /** Lighter version of brandColor used in dark mode, so links stay readable on dark backgrounds. */

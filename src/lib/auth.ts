@@ -10,7 +10,7 @@ import { adminEmails, appUrl, config, isAllowedEmail, isProduction, normalizeEma
 import { footer, sendMail } from "./mailer";
 
 export const SESSION_COOKIE = isProduction ? "__Host-gc_session" : "gc_session";
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 90;
 const LOGIN_TOKEN_MINUTES = 15;
 const MAX_CODE_ATTEMPTS = 5;
 

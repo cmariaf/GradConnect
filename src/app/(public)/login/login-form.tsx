@@ -32,8 +32,9 @@ export function LoginForm({
         </div>
         <h2 className="text-xl font-semibold">Check your email</h2>
         <p className="mt-1.5 text-sm text-muted">
-          We sent a 6-digit code and a sign-in link to <strong className="text-fg">{sentTo}</strong>. It may take a
-          minute — check your junk folder too.
+          We sent a 6-digit code and a sign-in link to <strong className="text-fg">{sentTo}</strong>. It can take a
+          minute or two to arrive. If you don&apos;t see it, check your Junk folder or Outlook&apos;s Quarantine
+          (security hold) folder.
         </p>
         <form action={codeAction} className="mt-6 space-y-4">
           <input type="hidden" name="email" value={sentTo} />

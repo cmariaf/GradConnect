@@ -3,7 +3,11 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 :root {
-  --brand: #4f46e5;
+  /* Colours come from gradconnect.config.ts via <html style>; these are fallbacks. */
+  --brand-light: #0b2d5b;
+  --brand-dark: #5b8fd6;
+  --accent: #e86a1f;
+  --brand: var(--brand-light);
   --bg: #f7f7fb;
   --card: #ffffff;
   --fg: #16161d;
@@ -15,6 +19,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --brand: var(--brand-dark);
     --bg: #0e0f14;
     --card: #17181f;
     --fg: #ececf2;
@@ -30,6 +35,7 @@
   --color-brand-fg: #ffffff;
   --color-brand-soft: color-mix(in oklab, var(--brand) 12%, var(--card));
   --color-brand-strong: color-mix(in oklab, var(--brand) 82%, black);
+  --color-accent: var(--accent);
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-fg: var(--fg);
@@ -51,12 +57,12 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--brand) 25%, transparent);
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
 .prose-plain {

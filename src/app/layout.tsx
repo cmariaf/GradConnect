@@ -18,7 +18,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ ["--brand" as string]: config.brandColor }}>
+    <html lang="en" style={{
+        ["--brand-light" as string]: config.brandColor,
+        ["--brand-dark" as string]: config.brandColorDark,
+        ["--accent" as string]: config.accentColor,
+      }}>
       <body className="min-h-dvh">
         {children}
         <Toaster richColors position="top-center" closeButton />

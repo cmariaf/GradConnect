@@ -188,11 +188,11 @@ function CountBadge({ n }: { n: number }) {
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="9" fill="var(--brand)" />
+      <rect width="32" height="32" rx="9" fill="var(--brand-light)" />
       <circle cx="11" cy="12" r="3.6" fill="white" />
-      <circle cx="21" cy="12" r="3.6" fill="white" opacity="0.75" />
+      <circle cx="21" cy="12" r="3.6" fill="var(--accent)" />
       <path d="M5.5 24.5c.8-3.6 3-5.6 5.5-5.6s4.7 2 5.5 5.6" stroke="white" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M15.5 24.5c.8-3.6 3-5.6 5.5-5.6s4.7 2 5.5 5.6" stroke="white" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.75" />
+      <path d="M15.5 24.5c.8-3.6 3-5.6 5.5-5.6s4.7 2 5.5 5.6" stroke="var(--accent)" strokeWidth="2.4" fill="none" strokeLinecap="round" />
     </svg>
   );
 }

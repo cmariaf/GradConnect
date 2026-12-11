@@ -38,8 +38,12 @@ const config = {
    */
   allowedEmailDomains: ["uth.tmc.edu", "mdanderson.org"],
 
-  /** Accent colour used for buttons and links (any CSS colour). */
-  brandColor: "#4f46e5",
+  /** Main colour used for buttons, links and the logo (any CSS colour). */
+  brandColor: "#0b2d5b",
+  /** Lighter version of brandColor used in dark mode, so links stay readable on dark backgrounds. */
+  brandColorDark: "#5b8fd6",
+  /** Highlight colour used in the logo, focus outlines and small accents. */
+  accentColor: "#e86a1f",
 
   roles: [
     { key: "masters", label: "Master's student", hasYear: true, intro: "a {year} year {program} master's student" },

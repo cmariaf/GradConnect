@@ -109,17 +109,12 @@ export function Badge({ tone = "neutral", className, ...props }: ComponentProps<
   );
 }
 
-const avatarPalette = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"];
-
 export function Avatar({ name, size = 40, className }: { name: string; size?: number; className?: string }) {
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const bg = avatarPalette[hash % avatarPalette.length];
   return (
     <span
       aria-hidden
       className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white", className)}
-      style={{ width: size, height: size, background: bg, fontSize: Math.round(size * 0.38) }}
+      style={{ width: size, height: size, background: "var(--accent)", fontSize: Math.round(size * 0.38) }}
     >
       {initials(name)}
     </span>

@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: `${config.tagline} Skills, mentoring and collaboration for the ${config.institution.shortName} community.`,
   applicationName: config.appName,
   robots: { index: false, follow: false },
+  // Home-screen app on iPhone: open full-screen with the app's own name.
+  appleWebApp: { capable: true, title: config.appName, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

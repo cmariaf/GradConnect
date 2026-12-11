@@ -1,4 +1,4 @@
-import { Search, UserRoundPen, Mail } from "lucide-react";
+import { EllipsisVertical, Mail, Search, Share, SquarePlus, UserRoundPen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -82,6 +82,48 @@ export default async function WelcomePage() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="mt-16">
+            <h2 className="text-center text-sm font-semibold uppercase tracking-wider text-muted">Add it to your phone</h2>
+            <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted">
+              Put {config.appName} on your home screen so it opens like an app, with its own icon.
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Card className="p-5">
+                <h3 className="font-semibold text-fg">iPhone (Safari)</h3>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted">
+                  <li>Open this site in Safari.</li>
+                  <li>
+                    Tap the <strong className="text-fg">Share</strong> button{" "}
+                    <Share className="inline size-4 align-text-bottom text-fg" aria-hidden /> at the bottom of the screen.
+                  </li>
+                  <li>
+                    Scroll down and tap <strong className="text-fg">Add to Home Screen</strong>{" "}
+                    <SquarePlus className="inline size-4 align-text-bottom text-fg" aria-hidden />.
+                  </li>
+                  <li>
+                    Tap <strong className="text-fg">Add</strong>.
+                  </li>
+                </ol>
+              </Card>
+              <Card className="p-5">
+                <h3 className="font-semibold text-fg">Android (Chrome)</h3>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted">
+                  <li>Open this site in Chrome.</li>
+                  <li>
+                    Tap the <strong className="text-fg">menu</strong>{" "}
+                    <EllipsisVertical className="inline size-4 align-text-bottom text-fg" aria-hidden /> in the top-right corner.
+                  </li>
+                  <li>
+                    Tap <strong className="text-fg">Add to Home screen</strong> (or <strong className="text-fg">Install app</strong>).
+                  </li>
+                  <li>
+                    Tap <strong className="text-fg">Install</strong> or <strong className="text-fg">Add</strong>.
+                  </li>
+                </ol>
+              </Card>
+            </div>
           </section>
         </main>
 

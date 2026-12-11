@@ -14,9 +14,11 @@ export function SubmitButton({
   variant = "primary",
   size = "md",
   className,
+  pending: pendingProp,
   ...props
-}: ComponentProps<"button"> & { pendingText?: string; variant?: ButtonVariant; size?: ButtonSize }) {
-  const { pending } = useFormStatus();
+}: ComponentProps<"button"> & { pendingText?: string; variant?: ButtonVariant; size?: ButtonSize; pending?: boolean }) {
+  const status = useFormStatus();
+  const pending = pendingProp ?? status.pending;
   return (
     <Button type="submit" variant={variant} size={size} disabled={pending || props.disabled} className={className} {...props}>
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}

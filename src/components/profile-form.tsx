@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { SubmitButton, Switch, useActionToast } from "@/components/client";
 import { SkillEditor, type CatalogSkill, type EditableSkill } from "@/components/skill-editor";
 import { Alert, Card, Field, Input, Select, Textarea } from "@/components/ui";
@@ -35,7 +35,7 @@ export function ProfileForm({
   email: string;
   mode: "onboarding" | "edit";
 }) {
-  const [state, action] = useActionState(saveProfileAction, undefined);
+  const [state, action, isPending] = useActionState(saveProfileAction, undefined);
   useActionToast(state);
   const [role, setRole] = useState(initial.role);
   const programs: readonly string[] = config.programs;
@@ -48,7 +48,16 @@ export function ProfileForm({
   const roleInfo = config.roles.find((r) => r.key === role);
 
   return (
-    <form action={action} className="space-y-6">
+    <form
+      // Submit manually instead of via `action={...}`: React resets a form after its
+      // action runs, which would snap fields back to the stale values from page load.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-6"
+    >
       <input type="hidden" name="skills" value={JSON.stringify(skills)} />
 
       <Section title="About you" description="This is what people see when they find you.">
@@ -170,7 +179,7 @@ export function ProfileForm({
         <p className="pl-2 text-xs text-muted">
           {skills.length === 0 ? "Tip: add at least one skill so people can find you." : `${skills.length} skill${skills.length === 1 ? "" : "s"} listed`}
         </p>
-        <SubmitButton size="lg" pendingText="Saving…">
+        <SubmitButton size="lg" pendingText="Saving…" pending={isPending}>
           {mode === "onboarding" ? "Create my profile" : "Save changes"}
         </SubmitButton>
       </div>

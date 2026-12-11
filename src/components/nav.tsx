@@ -1,0 +1,198 @@
+"use client";
+
+import { Award, Inbox, LogOut, MessageCircle, MessagesSquare, Search, Settings, Shield, UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { signOutAction } from "@/lib/actions/auth";
+import { cn } from "@/lib/utils";
+import { Avatar } from "./ui";
+import config from "../../gradconnect.config";
+
+const LINKS = [
+  { href: "/", label: "Find people", short: "Search", icon: Search, match: (p: string) => p === "/" || p.startsWith("/people") },
+  { href: "/board", label: "Ask the community", short: "Board", icon: MessagesSquare, match: (p: string) => p.startsWith("/board") },
+  { href: "/messages", label: "Messages", short: "Messages", icon: MessageCircle, match: (p: string) => p.startsWith("/messages"), count: "messages" as const },
+  { href: "/requests", label: "Requests", short: "Requests", icon: Inbox, match: (p: string) => p.startsWith("/requests"), count: "requests" as const },
+  { href: "/impact", label: "My impact", short: "Impact", icon: Award, match: (p: string) => p.startsWith("/impact") },
+];
+
+export function AppNav({
+  user,
+  counts,
+}: {
+  user: { id: string; name: string; isAdmin: boolean; onboarded: boolean };
+  counts: { requests: number; messages: number };
+}) {
+  const pathname = usePathname();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  // The menu closes automatically on navigation because it's tied to the path it was opened on.
+  const menuOpen = openAt === pathname;
+  const setMenuOpen = (v: boolean | ((o: boolean) => boolean)) =>
+    setOpenAt((prev) => ((typeof v === "function" ? v(prev === pathname) : v) ? pathname : null));
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenAt(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-fg">
+            <Logo />
+            <span className="text-lg">{config.appName}</span>
+            <span className="hidden rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted sm:inline">
+              {config.institution.shortName}
+            </span>
+          </Link>
+
+          {user.onboarded && (
+            <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
+              {LINKS.map((l) => {
+                const active = l.match(pathname);
+                const count = l.count ? counts[l.count] : 0;
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                      active ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-fg",
+                    )}
+                  >
+                    <l.icon className="size-4" aria-hidden />
+                    {l.label}
+                    {count > 0 && <CountBadge n={count} />}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
+          <div className="relative ml-auto" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label="Account menu"
+              className="flex items-center gap-2 rounded-full p-0.5 transition hover:ring-4 hover:ring-subtle"
+            >
+              <Avatar name={user.name} size={36} />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-lg"
+              >
+                <div className="truncate px-3 py-2 text-sm font-medium text-fg">{user.name}</div>
+                <div className="my-1 h-px bg-line" />
+                {user.onboarded && (
+                  <MenuLink href={`/people/${user.id}`} icon={<UserRound className="size-4" />}>
+                    My profile
+                  </MenuLink>
+                )}
+                {user.onboarded && (
+                  <MenuLink href="/settings" icon={<Settings className="size-4" />}>
+                    Settings
+                  </MenuLink>
+                )}
+                {user.isAdmin && (
+                  <MenuLink href="/admin" icon={<Shield className="size-4" />}>
+                    Admin
+                  </MenuLink>
+                )}
+                <form action={signOutAction}>
+                  <button
+                    type="submit"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-fg hover:bg-subtle"
+                  >
+                    <LogOut className="size-4" /> Sign out
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {user.onboarded && (
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        >
+          <div className="mx-auto grid max-w-md grid-cols-5">
+            {LINKS.map((l) => {
+              const active = l.match(pathname);
+              const count = l.count ? counts[l.count] : 0;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium",
+                    active ? "text-brand" : "text-muted",
+                  )}
+                >
+                  <span className="relative">
+                    <l.icon className="size-5" aria-hidden />
+                    {count > 0 && (
+                      <span className="absolute -right-2.5 -top-1.5">
+                        <CountBadge n={count} />
+                      </span>
+                    )}
+                  </span>
+                  {l.short}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </>
+  );
+}
+
+function MenuLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link href={href} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-fg hover:bg-subtle">
+      {icon}
+      {children}
+    </Link>
+  );
+}
+
+function CountBadge({ n }: { n: number }) {
+  return (
+    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-semibold leading-5 text-white">
+      {n > 99 ? "99+" : n}
+      <span className="sr-only"> new</span>
+    </span>
+  );
+}
+
+export function Logo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <rect width="32" height="32" rx="9" fill="var(--brand)" />
+      <circle cx="11" cy="12" r="3.6" fill="white" />
+      <circle cx="21" cy="12" r="3.6" fill="white" opacity="0.75" />
+      <path d="M5.5 24.5c.8-3.6 3-5.6 5.5-5.6s4.7 2 5.5 5.6" stroke="white" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M15.5 24.5c.8-3.6 3-5.6 5.5-5.6s4.7 2 5.5 5.6" stroke="white" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.75" />
+    </svg>
+  );
+}

@@ -1,0 +1,34 @@
+# One-command self-hosting:  docker compose up -d
+# Then open http://localhost:3000. Configure email etc. in .env (see .env.example).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gradconnect
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gradconnect}
+      POSTGRES_DB: gradconnect
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gradconnect"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://gradconnect:${POSTGRES_PASSWORD:-gradconnect}@db:5432/gradconnect
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

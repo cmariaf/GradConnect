@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { isBlockedBetween } from "@/lib/relations";
 import { formatDate, timeAgo } from "@/lib/utils";
 import { PostControls, ReplyControls, ReplyForm } from "./post-client";
+import { markNotificationsRead } from "@/lib/notify";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,6 +38,7 @@ export default async function PostPage({ params }: PageProps<"/board/[id]">) {
   if (!row || row.author.status !== "active") notFound();
   if (row.author.id !== me.id && (await isBlockedBetween(me.id, row.author.id))) notFound();
   const { post, author } = row;
+  await markNotificationsRead(me.id, { postId: post.id });
 
   const list = await db
     .select({ reply: replies, author: { id: users.id, name: users.name, status: users.status } })

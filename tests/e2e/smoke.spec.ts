@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { query, signIn } from "./helpers";
 
-test("signed-out visitors are sent to the login page", async ({ page }) => {
+test("signed-out visitors are sent to the welcome page", async ({ page }) => {
   await page.goto("/requests");
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/welcome/);
   await expect(page.getByRole("heading", { name: "Find the people who know how." })).toBeVisible();
 });
 

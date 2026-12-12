@@ -9,6 +9,7 @@ import { actionUser } from "@/lib/auth";
 import { appUrl, config } from "@/lib/config";
 import { footer, trySendMail } from "@/lib/mailer";
 import { assertUuid, isUuid } from "@/lib/ids";
+import { notifyMessage, notifyUsers } from "@/lib/notify";
 import { isBlockedBetween } from "@/lib/relations";
 import { firstName } from "@/lib/utils";
 import { firstError, messageInput, postInput, replyInput, reportInput, str } from "@/lib/validation";
@@ -38,6 +39,38 @@ export async function createPostAction(_prev: FormState, form: FormData): Promis
     .insert(posts)
     .values({ authorId: me.id, ...parsed.data, tags: [...new Set(parsed.data.tags)] })
     .returning({ id: posts.id });
+
+  // Tell members whose listed skills match one of the question's tags.
+  const tagsLower = [...new Set(parsed.data.tags.map((t) => t.toLowerCase()))];
+  if (tagsLower.length > 0) {
+    const tagList = sql.join(
+      tagsLower.map((t) => sql`${t}`),
+      sql`, `,
+    );
+    const matches = await db.execute<{ user_id: string }>(sql`
+      SELECT DISTINCT us.user_id
+      FROM user_skills us
+      JOIN skills s ON s.id = us.skill_id
+      JOIN users u ON u.id = us.user_id
+      WHERE u.status = 'active' AND u.onboarded AND u.id <> ${me.id}
+        AND (lower(s.name) IN (${tagList}) OR EXISTS (SELECT 1 FROM unnest(s.aliases) a WHERE lower(a) IN (${tagList})))
+        AND NOT EXISTS (
+          SELECT 1 FROM blocks b
+          WHERE (b.blocker_id = ${me.id} AND b.blocked_id = u.id) OR (b.blocker_id = u.id AND b.blocked_id = ${me.id})
+        )
+      LIMIT 500`);
+    await notifyUsers(
+      matches.rows.map((r) => r.user_id),
+      {
+        kind: "new_post",
+        actorId: me.id,
+        title: `New question for you: ${parsed.data.title.slice(0, 80)}`,
+        body: `${me.name} asked about ${parsed.data.tags.join(", ")}`,
+        link: `/board/${post.id}`,
+        postId: post.id,
+      },
+    );
+  }
   revalidatePath("/board");
   redirect(`/board/${post.id}`);
 }
@@ -58,6 +91,38 @@ export async function createReplyAction(_prev: FormState, form: FormData): Promi
 
   await db.insert(replies).values({ postId: post.id, authorId: me.id, body: parsed.data.body });
   await db.update(posts).set({ lastActivityAt: new Date() }).where(eq(posts.id, post.id));
+
+  // Bell + push: the question's author, and everyone else who has replied in this thread.
+  const title = post.title.slice(0, 80);
+  const recipients = async (ids: string[]) => {
+    const ok: string[] = [];
+    for (const id of new Set(ids)) {
+      if (id === me.id) continue;
+      const u = await db.query.users.findFirst({ where: eq(users.id, id), columns: { status: true } });
+      if (u?.status === "active" && !(await isBlockedBetween(me.id, id))) ok.push(id);
+    }
+    return ok;
+  };
+  await notifyUsers(await recipients([post.authorId]), {
+    kind: "reply",
+    actorId: me.id,
+    title: `${me.name} replied to "${title}"`,
+    body: parsed.data.body,
+    link: `/board/${post.id}`,
+    postId: post.id,
+  });
+  const others = await db
+    .selectDistinct({ id: replies.authorId })
+    .from(replies)
+    .where(and(eq(replies.postId, post.id), eq(replies.hidden, false)));
+  await notifyUsers(await recipients(others.map((o) => o.id).filter((id) => id !== post.authorId)), {
+    kind: "thread_reply",
+    actorId: me.id,
+    title: `${me.name} also replied to "${title}"`,
+    body: parsed.data.body,
+    link: `/board/${post.id}`,
+    postId: post.id,
+  });
 
   if (post.authorId !== me.id) {
     const author = await db.query.users.findFirst({ where: eq(users.id, post.authorId) });
@@ -165,6 +230,15 @@ export async function sendMessageAction(conversationId: string, body: string) {
     .update(conversations)
     .set(iAmA ? { lastMessageAt: now, aLastReadAt: now } : { lastMessageAt: now, bLastReadAt: now })
     .where(eq(conversations.id, conversationId));
+
+  await notifyMessage(other.id, {
+    kind: "message",
+    actorId: me.id,
+    title: `Message from ${me.name}`,
+    body: parsed.data.body,
+    link: `/messages/${conversationId}`,
+    conversationId,
+  });
 
   // Email the other person once per unread streak (not for every message).
   const otherLastRead = iAmA ? conv.bLastReadAt : conv.aLastReadAt;

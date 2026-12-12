@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { conversations, requests } from "@/db/schema";
+import { conversations, notifications, requests } from "@/db/schema";
 
 export async function navCounts(userId: string) {
   const [req] = await db
@@ -24,5 +24,13 @@ export async function navCounts(userId: string) {
         OR (${conversations.userB} = ${userId} AND ${conversations.lastMessageAt} > ${conversations.bLastReadAt})
       ) AND EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = ${conversations.id} AND m.sender_id <> ${userId})`,
     );
-  return { requests: req.count, messages: unread.count };
+  return { requests: req.count, messages: unread.count, notifications: await unreadNotificationCount(userId) };
+}
+
+export async function unreadNotificationCount(userId: string): Promise<number> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+  return row.count;
 }

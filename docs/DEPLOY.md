@@ -86,6 +86,16 @@ Members can then link their ORCID iD in **Settings** and use **Sign in with ORCI
 always created with an institutional email first, so ORCID can't be used to get around the domain
 restriction.
 
+## 5b. (Optional) Enable phone notifications
+
+The bell in the menu works without setup. For pop-up notifications on phones and browsers:
+
+1. Generate a key pair once: `npx web-push generate-vapid-keys`.
+2. Add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in Vercel and redeploy. Keep the private key secret,
+   and don't change the pair later: existing devices would have to turn notifications on again.
+3. Members turn them on per device under **Notifications** or **Settings**. On iPhone this only works
+   after adding the site to the Home Screen (iOS 16.4 or newer).
+
 ## 6. Launch checklist
 
 - [ ] Sign in with an `ADMIN_EMAILS` address and create your profile.

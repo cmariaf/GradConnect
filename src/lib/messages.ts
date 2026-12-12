@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { conversations, messages, users } from "@/db/schema";
+import { markNotificationsRead } from "@/lib/notify";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,5 +38,5 @@ export async function markRead(conversationId: string, meId: string, isA: boolea
     .update(conversations)
     .set(isA ? { aLastReadAt: now } : { bLastReadAt: now })
     .where(eq(conversations.id, conversationId));
-  void meId;
+  await markNotificationsRead(meId, { conversationId });
 }

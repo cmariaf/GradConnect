@@ -7,6 +7,8 @@ import { signOutEverywhereAction, unlinkOrcidAction } from "@/lib/actions/profil
 import { requireUser } from "@/lib/auth";
 import { orcidConfigured } from "@/lib/orcid";
 import { DeleteAccount, NotificationSettings } from "./settings-forms";
+import { PushToggle } from "@/components/push-toggle";
+import { vapidPublicKey } from "@/lib/push";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -45,6 +47,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <h2 className="font-semibold">Notifications &amp; privacy</h2>
         <div className="mt-4">
           <NotificationSettings emailNotifications={me.emailNotifications} showEmail={me.showEmail} />
+          <div className="mt-5 border-t border-line pt-5">
+            <PushToggle publicKey={vapidPublicKey()} />
+          </div>
         </div>
       </Card>
 

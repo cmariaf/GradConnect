@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Inbox, LogOut, MessageCircle, MessagesSquare, Search, Settings, Shield, UserRound } from "lucide-react";
+import { Award, Bell, Inbox, LogOut, MessageCircle, MessagesSquare, Search, Settings, Shield, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -22,9 +22,33 @@ export function AppNav({
   counts,
 }: {
   user: { id: string; name: string; isAdmin: boolean; onboarded: boolean };
-  counts: { requests: number; messages: number };
+  counts: { requests: number; messages: number; notifications: number };
 }) {
   const pathname = usePathname();
+  // The bell count comes from the server on each page load and is refreshed every minute in between.
+  const [polled, setPolled] = useState<{ path: string; n: number } | null>(null);
+  const bellCount = polled?.path === pathname ? polled.n : counts.notifications;
+  useEffect(() => {
+    if (!user.onboarded) return;
+    const tick = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/notifications/count", { cache: "no-store" });
+        if (res.ok) {
+          const { count } = (await res.json()) as { count: number };
+          setPolled({ path: pathname, n: count });
+        }
+      } catch {
+        // Offline or signed out: keep the last count.
+      }
+    };
+    const id = window.setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [pathname, user.onboarded]);
   const [openAt, setOpenAt] = useState<string | null>(null);
   // The menu closes automatically on navigation because it's tied to the path it was opened on.
   const menuOpen = openAt === pathname;
@@ -81,7 +105,26 @@ export function AppNav({
             </nav>
           )}
 
-          <div className="relative ml-auto" ref={menuRef}>
+          {user.onboarded && (
+            <Link
+              href="/notifications"
+              aria-label={bellCount > 0 ? `Notifications (${bellCount} unread)` : "Notifications"}
+              aria-current={pathname.startsWith("/notifications") ? "page" : undefined}
+              className={cn(
+                "relative ml-auto flex size-10 items-center justify-center rounded-full transition-colors",
+                pathname.startsWith("/notifications") ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-fg",
+              )}
+            >
+              <Bell className="size-5" aria-hidden />
+              {bellCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5">
+                  <CountBadge n={bellCount} />
+                </span>
+              )}
+            </Link>
+          )}
+
+          <div className={cn("relative", !user.onboarded && "ml-auto")} ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppNav } from "@/components/nav";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { getCurrentUser } from "@/lib/auth";
 import { navCounts } from "@/lib/counts";
 
@@ -13,6 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         user={{ id: user.id, name: user.name || user.email, isAdmin: user.isAdmin, onboarded: user.onboarded }}
         counts={counts}
       />
+      <PullToRefresh />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-8">{children}</main>
     </div>
   );

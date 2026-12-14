@@ -73,11 +73,11 @@ export function AppNav({
   return (
     <>
       <header data-tour="header" className="sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-fg">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
+          <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold tracking-tight text-fg sm:gap-2.5">
             <Logo />
-            <span className="text-lg">{config.appName}</span>
-            <span className="hidden rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted sm:inline">
+            <span className="text-base min-[400px]:text-lg">{config.appName}</span>
+            <span className="hidden shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted min-[360px]:inline">
               {config.institution.shortName}
             </span>
           </Link>
@@ -242,7 +242,7 @@ function CountBadge({ n }: { n: number }) {
 
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
       <rect width="32" height="32" rx="9" fill="var(--brand-light)" />
       <circle cx="11" cy="12" r="3.6" fill="white" />
       <circle cx="21" cy="12" r="3.6" fill="var(--accent)" />

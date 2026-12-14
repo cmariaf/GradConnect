@@ -21,7 +21,7 @@ export const releases: Release[] = [
       {
         target: "people",
         title: "Faculty are joining",
-        body: "PIs can now make profiles too, and say whether their lab is accepting students. Look for the orange \u201cAccepting students\u201d label, or tick \u201cOnly faculty accepting students\u201d under Filters in Find people.",
+        body: "PIs can now make profiles too, and say whether their lab is accepting students. Look for the orange \u201cAccepting students\u201d label, or tap \u201cLabs accepting students\u201d in Find people.",
       },
     ],
   },

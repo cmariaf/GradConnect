@@ -25,13 +25,13 @@ export function SearchBar({
   const [program, setProgram] = useState(initial.program);
   const [all, setAll] = useState(initial.all);
   const [students, setStudents] = useState(initial.students);
-  const [showFilters, setShowFilters] = useState(Boolean(initial.role || initial.program || initial.all || initial.students || initial.kind !== "any"));
+  const [showFilters, setShowFilters] = useState(Boolean(initial.role || initial.program || initial.all || initial.students));
 
   function go(next: Partial<Initial> = {}) {
     const v = { q, kind, role, program, all, students, ...next };
     const params = new URLSearchParams();
     if (v.q.trim()) params.set("q", v.q.trim());
-    if (v.kind !== "any") params.set("kind", v.kind);
+    if (v.kind) params.set("kind", v.kind);
     if (v.role) params.set("role", v.role);
     if (v.program) params.set("program", v.program);
     if (v.all) params.set("all", "1");

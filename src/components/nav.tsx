@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
+import { FeedbackButton } from "./feedback-button";
 import { Avatar } from "./ui";
 import config from "../../gradconnect.config";
 
@@ -106,14 +107,16 @@ export function AppNav({
             </nav>
           )}
 
-          {user.onboarded && (
+          <div className="ml-auto flex items-center gap-1">
+            <FeedbackButton />
+            {user.onboarded && (
             <Link
               data-tour="bell"
               href="/notifications"
               aria-label={bellCount > 0 ? `Notifications (${bellCount} unread)` : "Notifications"}
               aria-current={pathname.startsWith("/notifications") ? "page" : undefined}
               className={cn(
-                "relative ml-auto flex size-10 items-center justify-center rounded-full transition-colors",
+                "relative flex size-10 items-center justify-center rounded-full transition-colors",
                 pathname.startsWith("/notifications") ? "bg-brand-soft text-brand" : "text-muted hover:bg-subtle hover:text-fg",
               )}
             >
@@ -124,9 +127,10 @@ export function AppNav({
                 </span>
               )}
             </Link>
-          )}
+            )}
+          </div>
 
-          <div className={cn("relative", !user.onboarded && "ml-auto")} ref={menuRef}>
+          <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}

@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { sendPushToUsers } from "@/lib/push";
 
-export type NotificationKind = "message" | "reply" | "thread_reply" | "new_post";
+export type NotificationKind = "message" | "reply" | "thread_reply" | "new_post" | "feedback";
 
 type NewNotification = {
   kind: NotificationKind;

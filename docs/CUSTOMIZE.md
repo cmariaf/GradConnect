@@ -49,5 +49,8 @@ Keep institution-specific values in the config file so everyone can benefit.
 - **"What's new" tour:** edit `src/lib/whats-new.ts` and add an entry at the top of `releases`
   with a new `id` and today's `date`. Each step can point at something on screen with
   `target` (the value of a `data-tour="…"` attribute, such as `bell`, `board` or `header`) or
-  leave it out for a centered card. Members see the newest tour once; people who join after its
-  date don't see it.
+  leave it out for a centered card. Don't edit or remove older entries: each member sees only
+  the updates they haven't seen yet, combined into one tour, and new members get all of them as
+  a "Quick tour".
+- **Feedback:** the Feedback button in the top bar saves notes to **Admin → Feedback**, emails them
+  to `contactEmail` (reply goes straight to the sender) and shows admins a bell notification.

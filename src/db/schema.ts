@@ -315,6 +315,21 @@ export const pushSubscriptions = pgTable(
   (t) => [uniqueIndex("push_subscriptions_endpoint_unique").on(t.endpoint), index("push_subscriptions_user_idx").on(t.userId)],
 );
 
+/** Bug reports and ideas sent with the Feedback button. */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid().references(() => users.id, { onDelete: "set null" }),
+    message: text().notNull(),
+    page: text().notNull().default(""),
+    userAgent: text().notNull().default(""),
+    resolved: boolean().notNull().default(false),
+    createdAt: now(),
+  },
+  (t) => [index("feedback_created_idx").on(t.createdAt)],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   skills: many(userSkills),
 }));

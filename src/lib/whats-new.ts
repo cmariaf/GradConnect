@@ -1,28 +1,38 @@
 /**
- * "What's new" tours shown once to members after an update.
+ * "What's new" tours.
  *
- * To announce a new update: add an entry at the TOP of `releases` with a new unique `id` and
- * today's `date`. Members who joined before that date see it once, the next time they open the app.
+ * To announce a new update: add an entry at the TOP of `releases` with a new unique `id`, today's
+ * `date`, and one or more steps. Don't edit or remove older entries: members who missed them still
+ * see them, combined into one tour with the newer ones.
  *
  * Each step either points at something on screen (`target` = the value of a `data-tour="…"`
  * attribute, e.g. "bell") or, with no target, shows a card in the middle of the screen.
+ * The intro and closing cards are added automatically.
  */
 export type TourStep = { target?: string; title: string; body: string };
 export type Release = { id: string; date: string; steps: TourStep[] };
+export type Tour = { id: string; label: string; steps: TourStep[] };
 
 export const releases: Release[] = [
+  {
+    id: "2026-12-feedback",
+    date: "2026-12-14",
+    steps: [
+      {
+        target: "feedback",
+        title: "Send us feedback",
+        body: "Found a bug, got confused, or have an idea? Tap here anytime to send a note straight to the GradConnect team.",
+      },
+    ],
+  },
   {
     id: "2026-12-notifications",
     date: "2026-12-14",
     steps: [
       {
-        title: "✨ What's new in GradConnect",
-        body: "A few updates to help messages and questions not get lost. Quick tour, about 20 seconds.",
-      },
-      {
         target: "bell",
         title: "Notifications",
-        body: "New messages, replies to your questions, and questions that match your skills now show up here, with a red count when something's new. Open it to turn on phone pop-ups too.",
+        body: "New messages, replies to your questions, and questions that match your skills show up here, with a red count when something's new. Open it to turn on phone pop-ups too.",
       },
       {
         target: "board",
@@ -34,18 +44,36 @@ export const releases: Release[] = [
         title: "Pull down to refresh",
         body: "Using GradConnect from your home screen? Pull down at the top of any page to load the latest messages and posts.",
       },
-      {
-        title: "That's it! 🎉",
-        body: "Found a bug or have an idea? Email gradconnect.gsbs@gmail.com.",
-      },
     ],
   },
 ];
 
-/** The tour to show this member right now, if any: the newest one, if they haven't seen it and joined before it. */
-export function pendingRelease(user: { lastSeenUpdate: string | null; createdAt: Date }): Release | null {
-  const latest = releases[0];
-  if (!latest || user.lastSeenUpdate === latest.id) return null;
-  if (new Date(`${latest.date}T23:59:59Z`) < user.createdAt) return null;
-  return latest;
+/**
+ * The tour to show this member now, or null.
+ * - Seen everything: nothing.
+ * - Saw some updates: only the ones they missed.
+ * - Never saw one: everything (a "What's new" for existing members, a "Quick tour" for new ones).
+ */
+export function pendingTour(user: { lastSeenUpdate: string | null; createdAt: Date }): Tour | null {
+  const seenAt = releases.findIndex((r) => r.id === user.lastSeenUpdate);
+  const missed = seenAt === -1 ? releases : releases.slice(0, seenAt);
+  if (missed.length === 0) return null;
+
+  const newest = releases[0];
+  const isNewMember = !user.lastSeenUpdate && user.createdAt > new Date(`${newest.date}T23:59:59Z`);
+  const features = [...missed].reverse().flatMap((r) => r.steps); // oldest first
+  const intro: TourStep = isNewMember
+    ? { title: "👋 Welcome to GradConnect!", body: "Here's a quick look at a few handy features. About 30 seconds." }
+    : {
+        title: "✨ What's new in GradConnect",
+        body:
+          features.length === 1
+            ? "One new thing since your last visit. Take a look!"
+            : "A few updates since your last visit. Quick tour, about 20 seconds.",
+      };
+  const outro: TourStep = {
+    title: "That's it! 🎉",
+    body: "Questions, bugs or ideas? Use the Feedback button at the top anytime.",
+  };
+  return { id: newest.id, label: isNewMember ? "Quick tour" : "New update", steps: [intro, ...features, outro] };
 }

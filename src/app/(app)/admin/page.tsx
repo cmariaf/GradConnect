@@ -5,7 +5,7 @@ import { ActionButton } from "@/components/client";
 import { CATEGORY_SINGULAR } from "@/components/skill-editor";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { db } from "@/db";
-import { messages, posts, replies, reports, requests, skills, userSkills, users } from "@/db/schema";
+import { feedback, messages, posts, replies, reports, requests, skills, userSkills, users } from "@/db/schema";
 import {
   deleteSkillAction,
   resolveReportAction,
@@ -13,6 +13,7 @@ import {
   setUserAdminAction,
   setUserSuspendedAction,
 } from "@/lib/actions/admin";
+import { setFeedbackResolvedAction } from "@/lib/actions/feedback";
 import { requireAdmin } from "@/lib/auth";
 import { emailConfigured } from "@/lib/mailer";
 import { orcidConfigured } from "@/lib/orcid";
@@ -21,7 +22,7 @@ import { SkillForm } from "./skill-form";
 
 export const metadata: Metadata = { title: "Admin" };
 
-const TABS = ["reports", "users", "skills"] as const;
+const TABS = ["reports", "feedback", "users", "skills"] as const;
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const me = await requireAdmin();
@@ -36,6 +37,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       completed: sql<number>`(SELECT count(*)::int FROM requests WHERE status = 'completed')`,
       posts: sql<number>`(SELECT count(*)::int FROM posts WHERE NOT hidden)`,
       openReports: sql<number>`(SELECT count(*)::int FROM reports WHERE status = 'open')`,
+      newFeedback: sql<number>`(SELECT count(*)::int FROM feedback WHERE NOT resolved)`,
     })
     .from(sql`(SELECT 1) AS one`);
 
@@ -69,11 +71,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             className={cn("rounded-lg px-4 py-1.5 text-sm font-medium capitalize", tab === t ? "bg-brand text-brand-fg" : "text-muted hover:text-fg")}
           >
             {t}
+            {t === "feedback" && stats.newFeedback > 0 && (
+              <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">{stats.newFeedback}</span>
+            )}
           </Link>
         ))}
       </div>
 
       {tab === "reports" && <Reports />}
+      {tab === "feedback" && <Feedback />}
       {tab === "users" && <Users q={q} meId={me.id} />}
       {tab === "skills" && <Skills q={q} />}
     </div>
@@ -154,6 +160,44 @@ async function Reports() {
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+async function Feedback() {
+  const rows = await db
+    .select({ f: feedback, name: users.name, email: users.email })
+    .from(feedback)
+    .leftJoin(users, eq(users.id, feedback.userId))
+    .orderBy(asc(feedback.resolved), desc(feedback.createdAt))
+    .limit(200);
+  if (rows.length === 0) return <Card className="p-8 text-center text-sm text-muted">No feedback yet.</Card>;
+  return (
+    <ul className="space-y-3">
+      {rows.map(({ f, name, email }) => (
+        <li key={f.id}>
+          <Card className={cn("p-5", !f.resolved && "border-amber-500/40")}>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <Badge tone={f.resolved ? "neutral" : "amber"}>{f.resolved ? "done" : "new"}</Badge>
+              <span className="font-medium">{name || email || "Former member"}</span>
+              {email && (
+                <a href={`mailto:${email}`} className="text-muted hover:text-brand hover:underline">
+                  {email}
+                </a>
+              )}
+              <span className="text-muted">· {timeAgo(f.createdAt)}</span>
+              {f.page && <span className="text-xs text-muted">on {f.page}</span>}
+            </div>
+            <p className="prose-plain mt-2 text-sm">{f.message}</p>
+            {f.userAgent && <p className="mt-2 truncate text-xs text-muted" title={f.userAgent}>{f.userAgent}</p>}
+            <div className="mt-3">
+              <ActionButton action={setFeedbackResolvedAction.bind(null, f.id, !f.resolved)} variant={f.resolved ? "ghost" : "secondary"}>
+                {f.resolved ? "Mark as new" : "Mark as done"}
+              </ActionButton>
+            </div>
+          </Card>
+        </li>
+      ))}
     </ul>
   );
 }

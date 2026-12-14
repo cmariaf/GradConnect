@@ -4,13 +4,13 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { WhatsNewTour } from "@/components/whats-new-tour";
 import { getCurrentUser } from "@/lib/auth";
 import { navCounts } from "@/lib/counts";
-import { pendingRelease } from "@/lib/whats-new";
+import { pendingTour } from "@/lib/whats-new";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/welcome");
   const counts = user.onboarded ? await navCounts(user.id) : { requests: 0, messages: 0, notifications: 0 };
-  const tour = user.onboarded ? pendingRelease(user) : null;
+  const tour = user.onboarded ? pendingTour(user) : null;
   return (
     <div className="flex min-h-dvh flex-col">
       <AppNav

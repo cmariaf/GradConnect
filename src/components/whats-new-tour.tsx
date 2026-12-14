@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { markUpdateSeenAction } from "@/lib/actions/whats-new";
-import type { Release } from "@/lib/whats-new";
+import type { Tour } from "@/lib/whats-new";
 
 type Rect = { top: number; left: number; width: number; height: number };
 
@@ -21,7 +21,7 @@ function findTarget(name: string): HTMLElement | null {
 }
 
 /** A short guided tour of what changed in the latest update, shown once per member. */
-export function WhatsNewTour({ release }: { release: Release }) {
+export function WhatsNewTour({ release }: { release: Tour }) {
   const [open, setOpen] = useState(true);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -126,7 +126,7 @@ export function WhatsNewTour({ release }: { release: Release }) {
           <X className="size-4" />
         </button>
         <div className="text-xs font-semibold uppercase tracking-wider text-accent">
-          {step === 0 ? "New update" : `${step} of ${release.steps.length - 1}`}
+          {step === 0 ? release.label : `${step} of ${release.steps.length - 1}`}
         </div>
         <h2 id="tour-title" className="mt-1.5 pr-6 text-lg font-semibold text-fg">
           {current.title}

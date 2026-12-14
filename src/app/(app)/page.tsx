@@ -92,7 +92,17 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </div>
           <SharePaperButton />
         </div>
-        <Card className="mt-4 divide-y divide-line p-5 sm:p-6">
+        <form action="/highlights" className="relative mt-4" role="search">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            name="q"
+            type="search"
+            aria-label="Search papers"
+            placeholder="Search papers in your research area…"
+            className="h-10 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-fg placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
+          />
+        </form>
+        <Card className="mt-3 divide-y divide-line p-5 sm:p-6">
           {items.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted">
               <Newspaper className="mx-auto mb-2 size-6" aria-hidden />
@@ -104,7 +114,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </Card>
         {hasMore && (
           <Link href="/highlights" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-            See all highlights <ArrowRight className="size-3.5" aria-hidden />
+            See all papers <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         )}
       </section>

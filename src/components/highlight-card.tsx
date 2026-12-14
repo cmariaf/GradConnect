@@ -2,7 +2,18 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/client";
 import { hideHighlightAction } from "@/lib/actions/highlights";
-import type { Highlight } from "@/db/schema";
+
+/** What a card needs. Saved highlights have an id; live PubMed search results don't. */
+export type HighlightCardData = {
+  id?: string;
+  title: string;
+  authors: string;
+  gsbsAuthors: string[];
+  journal: string;
+  publishedOn: string | null;
+  url: string;
+  summary?: string;
+};
 
 const monthYear = (d: string | null) =>
   d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
@@ -13,9 +24,9 @@ export function HighlightCard({
   sharer,
   canHide,
 }: {
-  h: Highlight;
+  h: HighlightCardData;
   sharer?: { id: string; name: string } | null;
-  canHide: boolean;
+  canHide?: boolean;
 }) {
   const gsbs = new Set(h.gsbsAuthors);
   return (
@@ -54,9 +65,9 @@ export function HighlightCard({
             </Link>
           </span>
         )}
-        {canHide && (
+        {canHide && h.id && (
           <span className="ml-auto opacity-60 transition-opacity group-hover:opacity-100">
-            <ActionButton action={hideHighlightAction.bind(null, h.id)} variant="ghost" confirm="Remove this paper from the highlights?" success="Removed.">
+            <ActionButton action={hideHighlightAction.bind(null, h.id!)} variant="ghost" confirm="Remove this paper from the highlights?" success="Removed.">
               Remove
             </ActionButton>
           </span>

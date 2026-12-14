@@ -3,18 +3,22 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { appState, highlights } from "@/db/schema";
 import { config } from "@/lib/config";
-import { EPMC_SEARCH, epmcQueryFor, parseEpmcResult, parsePaperInput, type EpmcResult, type Paper } from "@/lib/europepmc";
+import { EPMC_SEARCH, epmcQueryFor, keywordQuery, parseEpmcResult, parsePaperInput, type EpmcResult, type Paper } from "@/lib/europepmc";
 
 const REFRESH_EVERY_MS = 12 * 3600 * 1000;
 const STATE_KEY = "highlights_last_import";
 
-async function searchEpmc(query: string, pageSize: number): Promise<EpmcResult[]> {
+async function searchEpmc(query: string, pageSize: number, cacheSeconds = 0): Promise<EpmcResult[]> {
   const url = new URL(EPMC_SEARCH);
   url.searchParams.set("query", query);
   url.searchParams.set("resultType", "core");
   url.searchParams.set("format", "json");
   url.searchParams.set("pageSize", String(pageSize));
-  const res = await fetch(url, { signal: AbortSignal.timeout(10_000), headers: { Accept: "application/json" }, cache: "no-store" });
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(10_000),
+    headers: { Accept: "application/json" },
+    ...(cacheSeconds > 0 ? { next: { revalidate: cacheSeconds } } : { cache: "no-store" as const }),
+  });
   if (!res.ok) throw new Error(`Europe PMC responded ${res.status}`);
   const json = (await res.json()) as { resultList?: { result?: EpmcResult[] } };
   return json.resultList?.result ?? [];
@@ -78,5 +82,24 @@ export async function lookupPaper(input: string): Promise<LookupResult> {
   } catch (err) {
     console.error("Paper lookup failed:", err);
     return { error: "We couldn't look that paper up right now. Please try again in a minute." };
+  }
+}
+
+/**
+ * Searches all of PubMed (via Europe PMC) for papers with a GSBS author that match the keywords,
+ * from any year. Returns null if the search couldn't run (e.g. the service is down).
+ */
+export async function searchGsbsPapers(q: string, limit = 25): Promise<Paper[] | null> {
+  const keywords = keywordQuery(q);
+  if (!keywords) return [];
+  try {
+    const results = await searchEpmc(`(${config.highlights.affiliationQuery}) AND (${keywords})`, limit, 3600);
+    return results
+      .map((r) => parseEpmcResult(r, config.highlights.affiliationMatch))
+      .filter((p): p is Paper => p !== null)
+      .sort((a, b) => (b.publishedOn ?? "").localeCompare(a.publishedOn ?? ""));
+  } catch (err) {
+    console.error("Paper search failed:", err);
+    return null;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { epmcQueryFor, parseEpmcResult, parsePaperInput } from "../../src/lib/europepmc";
+import { epmcQueryFor, keywordQuery, parseEpmcResult, parsePaperInput } from "../../src/lib/europepmc";
 
 const MATCH = "Graduate School of Biomedical Sciences";
 
@@ -81,5 +81,15 @@ describe("parsePaperInput", () => {
   it("builds Europe PMC queries", () => {
     expect(epmcQueryFor({ doi: "10.1/x" })).toBe('DOI:"10.1/x"');
     expect(epmcQueryFor({ pmid: "123" })).toBe("EXT_ID:123 AND SRC:MED");
+  });
+});
+
+describe("keywordQuery", () => {
+  it("requires every word and quotes them", () => {
+    expect(keywordQuery("single-cell RNA-seq")).toBe('"single-cell" AND "RNA-seq"');
+  });
+  it("drops characters and words that would change the query", () => {
+    expect(keywordQuery('T cells) OR AFF:"Harvard"')).toBe('"T" AND "cells" AND "AFF" AND "Harvard"');
+    expect(keywordQuery('  "" () ')).toBeNull();
   });
 });

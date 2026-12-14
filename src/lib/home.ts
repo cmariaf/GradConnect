@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { highlights, users } from "@/db/schema";
 
@@ -30,11 +30,16 @@ export async function questionsForMe(userId: string, limit: number) {
 }
 
 /** Visible highlights, newest first, with the name of whoever shared each one. */
-export async function listHighlights(limit: number) {
+export async function listHighlights(limit: number, q = "") {
+  // Every word must appear somewhere in the title, authors, journal or note.
+  const words = q.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}\-+.']*/gu)?.slice(0, 8) ?? [];
+  const haystack = sql`lower(${highlights.title} || ' ' || ${highlights.authors} || ' ' || ${highlights.journal} || ' ' || ${highlights.summary} || ' ' || array_to_string(${highlights.gsbsAuthors}, ' '))`;
+  const conditions: SQL[] = [eq(highlights.hidden, false)];
+  for (const w of words) conditions.push(sql`${haystack} LIKE ${`%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`);
   const rows = await db
     .select()
     .from(highlights)
-    .where(eq(highlights.hidden, false))
+    .where(and(...conditions))
     .orderBy(sql`${highlights.publishedOn} DESC NULLS LAST`, desc(highlights.createdAt))
     .limit(limit + 1);
   const sharerIds = [...new Set(rows.map((r) => r.sharedBy).filter((x): x is string => Boolean(x)))];

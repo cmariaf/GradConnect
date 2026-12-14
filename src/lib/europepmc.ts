@@ -112,3 +112,15 @@ export function parsePaperInput(input: string): { doi: string } | { pmid: string
 export function epmcQueryFor(id: { doi: string } | { pmid: string }): string {
   return "doi" in id ? `DOI:"${id.doi.replace(/"/g, "")}"` : `EXT_ID:${id.pmid} AND SRC:MED`;
 }
+
+/**
+ * Turns what someone typed into a safe Europe PMC keyword query: every word must appear.
+ * Quotes, brackets, colons and boolean words are dropped so user text can't change the query.
+ */
+export function keywordQuery(input: string): string | null {
+  const words = (input.match(/[\p{L}\p{N}][\p{L}\p{N}\-+.']*/gu) ?? [])
+    .map((w) => w.replace(/[.']+$/, ""))
+    .filter((w) => w && !/^(and|or|not)$/i.test(w))
+    .slice(0, 8);
+  return words.length ? words.map((w) => `"${w}"`).join(" AND ") : null;
+}

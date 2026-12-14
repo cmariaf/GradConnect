@@ -19,6 +19,7 @@ describe("pendingTour", () => {
       "A new home page",
       "Share your paper",
       "Find people moved here",
+      "Faculty are joining",
       "That's it! 🎉",
     ]);
   });
@@ -34,6 +35,7 @@ describe("pendingTour", () => {
       "A new home page",
       "Share your paper",
       "Find people moved here",
+      "Faculty are joining",
       "That's it! 🎉",
     ]);
   });
@@ -42,10 +44,10 @@ describe("pendingTour", () => {
     const tour = pendingTour({ lastSeenUpdate: null, createdAt: after })!;
     expect(tour.label).toBe("Quick tour");
     expect(titles(tour)[0]).toBe("👋 Welcome to GradConnect!");
-    expect(tour.steps).toHaveLength(9);
+    expect(tour.steps).toHaveLength(10);
   });
 
   it("treats an unknown seen id as nothing seen", () => {
-    expect(pendingTour({ lastSeenUpdate: "removed-release", createdAt: before })!.steps).toHaveLength(9);
+    expect(pendingTour({ lastSeenUpdate: "removed-release", createdAt: before })!.steps).toHaveLength(10);
   });
 });

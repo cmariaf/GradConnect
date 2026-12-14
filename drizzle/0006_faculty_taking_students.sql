@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "taking_students" boolean DEFAULT false NOT NULL;

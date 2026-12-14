@@ -15,6 +15,17 @@ export type Tour = { id: string; label: string; steps: TourStep[] };
 
 export const releases: Release[] = [
   {
+    id: "2026-12-faculty",
+    date: "2026-12-14",
+    steps: [
+      {
+        target: "people",
+        title: "Faculty are joining",
+        body: "PIs can now make profiles too, and say whether their lab is accepting students. Look for the orange \u201cAccepting students\u201d label, or tick \u201cOnly faculty accepting students\u201d under Filters in Find people.",
+      },
+    ],
+  },
+  {
     id: "2026-12-home",
     date: "2026-12-14",
     steps: [

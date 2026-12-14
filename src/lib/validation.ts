@@ -56,6 +56,7 @@ export const profileInput = z.object({
     .transform((v) => (v ? safeUrl(v) : "")),
   availableMentoring: z.boolean(),
   availableCollaboration: z.boolean(),
+  takingStudents: z.boolean(),
   availabilityNote: line(0, 200, "Availability note"),
   showEmail: z.boolean(),
   skills: z.array(skillInput).max(40, "You can list up to 40 skills."),

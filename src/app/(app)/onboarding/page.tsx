@@ -34,6 +34,7 @@ export default async function OnboardingPage() {
           bookingUrl: "",
           availableMentoring: true,
           availableCollaboration: true,
+          takingStudents: false,
           availabilityNote: "",
           showEmail: false,
           skills: [],

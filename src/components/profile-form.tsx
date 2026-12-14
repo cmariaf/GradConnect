@@ -19,6 +19,7 @@ export type ProfileFormValues = {
   bookingUrl: string;
   availableMentoring: boolean;
   availableCollaboration: boolean;
+  takingStudents: boolean;
   availabilityNote: string;
   showEmail: boolean;
   skills: EditableSkill[];
@@ -77,6 +78,35 @@ export function ProfileForm({
               ))}
             </Select>
           </Field>
+          {role === "faculty" && (
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm font-medium">Taking students?</legend>
+              <p className="mt-0.5 text-xs text-muted">
+                Shows an &ldquo;Accepting students&rdquo; badge on your profile so students looking for a rotation or thesis lab can find you. You can change it any time.
+              </p>
+              <div className="mt-2 flex gap-2">
+                {[
+                  { v: "yes", label: "Yes" },
+                  { v: "no", label: "No" },
+                ].map((o) => (
+                  <label
+                    key={o.v}
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-card px-4 py-2 text-sm font-medium has-[:checked]:border-brand has-[:checked]:bg-brand/10"
+                  >
+                    <input
+                      type="radio"
+                      name="takingStudents"
+                      value={o.v}
+                      required
+                      defaultChecked={mode === "edit" && initial.role === "faculty" ? (o.v === "yes") === initial.takingStudents : undefined}
+                      className="size-4 accent-[var(--brand)]"
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {roleInfo?.hasYear ? (
             <Field label="Year in program" htmlFor="programYear">
               <Select id="programYear" name="programYear" defaultValue={initial.programYear ?? ""}>

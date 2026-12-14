@@ -26,14 +26,15 @@ export default async function SearchPage({ searchParams }: PageProps<"/people">)
   const programs: readonly string[] = config.programs;
   const program = programs.includes(one(sp.program)) ? one(sp.program) : "";
   const includeUnavailable = one(sp.all) === "1";
+  const students = one(sp.students) === "1";
   const page = Math.max(1, Number.parseInt(one(sp.page) || "1", 10) || 1);
 
   const [{ results, total, pageCount }, members, mySkills] = await Promise.all([
-    searchProfiles(user.id, { q, kind, role, program, includeUnavailable, page }),
+    searchProfiles(user.id, { q, kind, role, program, includeUnavailable, students, page }),
     memberCount(),
     userSkillList(user.id),
   ]);
-  const hasFilters = Boolean(q || role || program || kind !== "any" || includeUnavailable);
+  const hasFilters = Boolean(q || role || program || kind !== "any" || includeUnavailable || students);
 
   const pageHref = (n: number, all = includeUnavailable) => {
     const params = new URLSearchParams();
@@ -42,6 +43,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/people">)
     if (role) params.set("role", role);
     if (program) params.set("program", program);
     if (all) params.set("all", "1");
+    if (students) params.set("students", "1");
     if (n > 1) params.set("page", String(n));
     const s = params.toString();
     return s ? `/people?${s}` : "/people";
@@ -65,7 +67,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/people">)
         </p>
         <div className="mt-5">
           <SearchBar
-            initial={{ q, kind, role, program, all: includeUnavailable }}
+            initial={{ q, kind, role, program, all: includeUnavailable, students }}
             roles={ROLES.map((r) => ({ key: r.key, label: r.label }))}
             programs={[...programs]}
           />

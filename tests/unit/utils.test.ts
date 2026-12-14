@@ -58,6 +58,7 @@ describe("validation", () => {
     bookingUrl: "",
     availableMentoring: true,
     availableCollaboration: false,
+    takingStudents: false,
     availabilityNote: "",
     showEmail: false,
     skills: [{ name: "Flow cytometry", category: "technique", level: "expert", canMentor: true, canCollaborate: false }],

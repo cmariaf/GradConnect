@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AvailabilityToggles, ProfileMenu } from "@/components/profile-actions";
-import { roleLine } from "@/components/profile-card";
+import { isTakingStudents, roleLine, TakingStudentsLabel } from "@/components/profile-card";
 import { CATEGORY_LABELS } from "@/components/skill-editor";
 import { Avatar, Badge, buttonClass, Card, LinkButton } from "@/components/ui";
 import { db } from "@/db";
@@ -67,6 +67,11 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
                 <p className="text-muted">
                   {[p.lab && (/\blab\b/i.test(p.lab) ? p.lab : `${p.lab} lab`), p.department].filter(Boolean).join(" · ")}
                 </p>
+              )}
+              {isTakingStudents(p) && (
+                <div className="mt-3">
+                  <TakingStudentsLabel large />
+                </div>
               )}
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {(p.showEmail || isMe) && (

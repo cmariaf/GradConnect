@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 import { Button, Select } from "./ui";
 
-type Initial = { q: string; kind: string; role: string; program: string; all: boolean };
+type Initial = { q: string; kind: string; role: string; program: string; all: boolean; students: boolean };
 
 export function SearchBar({
   initial,
@@ -24,16 +24,18 @@ export function SearchBar({
   const [role, setRole] = useState(initial.role);
   const [program, setProgram] = useState(initial.program);
   const [all, setAll] = useState(initial.all);
-  const [showFilters, setShowFilters] = useState(Boolean(initial.role || initial.program || initial.all || initial.kind !== "any"));
+  const [students, setStudents] = useState(initial.students);
+  const [showFilters, setShowFilters] = useState(Boolean(initial.role || initial.program || initial.all || initial.students || initial.kind !== "any"));
 
   function go(next: Partial<Initial> = {}) {
-    const v = { q, kind, role, program, all, ...next };
+    const v = { q, kind, role, program, all, students, ...next };
     const params = new URLSearchParams();
     if (v.q.trim()) params.set("q", v.q.trim());
     if (v.kind !== "any") params.set("kind", v.kind);
     if (v.role) params.set("role", v.role);
     if (v.program) params.set("program", v.program);
     if (v.all) params.set("all", "1");
+    if (v.students) params.set("students", "1");
     const s = params.toString();
     start(() => router.push(s ? `/people?${s}` : "/people"));
   }
@@ -97,7 +99,7 @@ export function SearchBar({
       </div>
 
       {showFilters && (
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-2">
           <Select
             aria-label="Position"
             value={role}
@@ -139,6 +141,18 @@ export function SearchBar({
               className="size-4 accent-[var(--brand)]"
             />
             Include people not taking requests
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={students}
+              onChange={(e) => {
+                setStudents(e.target.checked);
+                go({ students: e.target.checked });
+              }}
+              className="size-4 accent-[var(--brand)]"
+            />
+            Only faculty accepting students
           </label>
         </div>
       )}

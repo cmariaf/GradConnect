@@ -10,6 +10,8 @@ export interface SearchParams {
   program?: string;
   kind?: "mentoring" | "collaboration" | "any";
   includeUnavailable?: boolean;
+  /** Only faculty whose labs are taking students. */
+  students?: boolean;
   page?: number;
 }
 
@@ -25,6 +27,7 @@ export interface SearchResult {
   bio: string;
   availableMentoring: boolean;
   availableCollaboration: boolean;
+  takingStudents: boolean;
   skills: (ScoredSkill & { matched: boolean })[];
   score: number;
 }
@@ -44,10 +47,20 @@ export async function searchProfiles(viewerId: string, params: SearchParams) {
   if (params.program) where.push(eq(users.program, params.program));
 
   const kind = params.kind ?? "any";
-  if (!params.includeUnavailable) {
+  if (params.students) {
+    // A PI taking students counts as available even if their request switches are off.
+    where.push(eq(users.role, "faculty"), eq(users.takingStudents, true));
+  } else if (!params.includeUnavailable) {
     if (kind === "mentoring") where.push(eq(users.availableMentoring, true));
     else if (kind === "collaboration") where.push(eq(users.availableCollaboration, true));
-    else where.push(or(eq(users.availableMentoring, true), eq(users.availableCollaboration, true))!);
+    else
+      where.push(
+        or(
+          eq(users.availableMentoring, true),
+          eq(users.availableCollaboration, true),
+          and(eq(users.role, "faculty"), eq(users.takingStudents, true)),
+        )!,
+      );
   }
 
   // Hide people in a block relationship with the viewer (either direction).
@@ -87,6 +100,7 @@ export async function searchProfiles(viewerId: string, params: SearchParams) {
       bio: users.bio,
       availableMentoring: users.availableMentoring,
       availableCollaboration: users.availableCollaboration,
+      takingStudents: users.takingStudents,
     })
     .from(users)
     .where(and(...where))

@@ -1,4 +1,4 @@
-import { GraduationCap, Handshake } from "lucide-react";
+import { GraduationCap, Handshake, School } from "lucide-react";
 import Link from "next/link";
 import { getRole } from "@/lib/config";
 import { ordinal } from "@/lib/utils";
@@ -25,6 +25,7 @@ export function ProfileCard({
     lab: string;
     availableMentoring: boolean;
     availableCollaboration: boolean;
+    takingStudents?: boolean;
     skills: { name: string; matched?: boolean; level: string }[];
   };
 }) {
@@ -59,6 +60,7 @@ export function ProfileCard({
         {more > 0 && <Badge>+{more} more</Badge>}
       </div>
       <div className="mt-auto flex flex-wrap gap-2 pt-4 text-xs">
+        {isTakingStudents(p) && <TakingStudentsLabel />}
         {p.availableMentoring || p.availableCollaboration ? (
           <>
             {p.availableMentoring && (
@@ -72,10 +74,29 @@ export function ProfileCard({
               </span>
             )}
           </>
-        ) : (
+        ) : isTakingStudents(p) ? null : (
           <span className="text-muted">Not taking requests right now</span>
         )}
       </div>
     </Link>
+  );
+}
+
+export function isTakingStudents(p: { role: string; takingStudents?: boolean }) {
+  return p.role === "faculty" && Boolean(p.takingStudents);
+}
+
+/** Orange "Accepting students" label for faculty whose labs are taking students. */
+export function TakingStudentsLabel({ large = false }: { large?: boolean }) {
+  return (
+    <span
+      className={
+        large
+          ? "inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-sm font-medium text-accent"
+          : "inline-flex items-center gap-1 font-medium text-accent"
+      }
+    >
+      <School className={large ? "size-4" : "size-3.5"} aria-hidden /> Accepting students
+    </span>
   );
 }

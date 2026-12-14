@@ -55,6 +55,8 @@ export const users = pgTable(
     showEmail: boolean().notNull().default(false),
     availableMentoring: boolean().notNull().default(true),
     availableCollaboration: boolean().notNull().default(true),
+    /** Faculty only: whether their lab is taking new students (rotations / thesis). */
+    takingStudents: boolean().notNull().default(false),
     availabilityNote: text().notNull().default(""),
     emailNotifications: boolean().notNull().default(true),
     /** id of the newest "What's new" tour this member has seen (see src/lib/whats-new.ts). */

@@ -150,6 +150,9 @@ export const requests = pgTable(
     createdAt: now(),
     respondedAt: timestamp({ withTimezone: true }),
     completedAt: timestamp({ withTimezone: true }),
+    /** Each side can remove a request from their own list; the other side still sees it. */
+    requesterHidden: boolean().notNull().default(false),
+    recipientHidden: boolean().notNull().default(false),
   },
   (t) => [
     index("requests_requester_idx").on(t.requesterId),

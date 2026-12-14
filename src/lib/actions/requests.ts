@@ -157,6 +157,25 @@ export async function cancelRequestAction(id: string) {
   return { ok: true };
 }
 
+/** Statuses that are dealt with, so the request can be removed from someone's list. */
+const DELETABLE = ["accepted", "declined", "completed", "cancelled"];
+
+/**
+ * Removes a request from my own Requests list only. The other person still sees it, and
+ * completed mentoring still counts on the Impact page.
+ */
+export async function deleteRequestAction(id: string) {
+  const me = await actionUser();
+  const r = await loadRequestFor(me, id);
+  if (!DELETABLE.includes(r.status)) return { error: "Please respond to this request before deleting it." };
+  await db
+    .update(requests)
+    .set(r.recipientId === me.id ? { recipientHidden: true } : { requesterHidden: true })
+    .where(eq(requests.id, id));
+  revalidatePath("/requests");
+  return { ok: true };
+}
+
 /** Either side can log that the meeting happened. The person who received help confirms it. */
 export async function logMeetingAction(id: string) {
   const me = await actionUser();

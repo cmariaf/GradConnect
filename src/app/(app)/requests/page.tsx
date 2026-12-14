@@ -1,11 +1,13 @@
-import { desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { GraduationCap, Handshake, Inbox, Send } from "lucide-react";
+import { GraduationCap, Handshake, Inbox, Send, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ActionButton } from "@/components/client";
 import { Avatar, Badge, Card, EmptyState, PageHeader, type BadgeTone } from "@/components/ui";
 import { db } from "@/db";
 import { requests, users } from "@/db/schema";
+import { deleteRequestAction } from "@/lib/actions/requests";
 import { requireUser } from "@/lib/auth";
 import { cn, firstName, formatDate, timeAgo } from "@/lib/utils";
 import { RequestActions } from "./request-actions";
@@ -38,7 +40,12 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
     .from(requests)
     .innerJoin(requester, eq(requester.id, requests.requesterId))
     .innerJoin(recipient, eq(recipient.id, requests.recipientId))
-    .where(or(eq(requests.requesterId, me.id), eq(requests.recipientId, me.id)))
+    .where(
+      or(
+        and(eq(requests.requesterId, me.id), eq(requests.requesterHidden, false)),
+        and(eq(requests.recipientId, me.id), eq(requests.recipientHidden, false)),
+      ),
+    )
     .orderBy(desc(requests.createdAt))
     .limit(300);
 
@@ -137,7 +144,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
                       </p>
                     )}
                   </div>
-                  <div className="mt-4 pl-[52px]">
+                  <div className="mt-4 flex flex-wrap items-start justify-between gap-2 pl-[52px]">
                     <RequestActions
                       id={r.id}
                       status={r.status}
@@ -147,6 +154,17 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
                       topic={r.topic}
                       bookingUrl={incoming ? "" : to.bookingUrl}
                     />
+                    {["accepted", "declined", "completed", "cancelled"].includes(r.status) && (
+                      <ActionButton
+                        action={deleteRequestAction.bind(null, r.id)}
+                        variant="ghost"
+                        title="Remove from my list"
+                        confirm={`Delete this request from your list?${r.status === "completed" ? " It will still count on your Impact page." : ""} ${firstName(other.name)} will still see it.`}
+                        success="Request deleted."
+                      >
+                        <Trash2 className="size-4" aria-hidden /> Delete
+                      </ActionButton>
+                    )}
                   </div>
                 </Card>
               </li>

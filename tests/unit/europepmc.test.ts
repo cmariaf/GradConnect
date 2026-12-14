@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { epmcQueryFor, keywordQuery, parseEpmcResult, parsePaperInput } from "../../src/lib/europepmc";
+import { citationAuthors, epmcQueryFor, keywordQuery, parseEpmcResult, parsePaperInput } from "../../src/lib/europepmc";
 
 const MATCH = "Graduate School of Biomedical Sciences";
 
@@ -91,5 +91,32 @@ describe("keywordQuery", () => {
   it("drops characters and words that would change the query", () => {
     expect(keywordQuery('T cells) OR AFF:"Harvard"')).toBe('"T" AND "cells" AND "AFF" AND "Harvard"');
     expect(keywordQuery('  "" () ')).toBeNull();
+  });
+});
+
+describe("citationAuthors", () => {
+  it("lists up to six authors and bolds GSBS ones", () => {
+    const c = citationAuthors("Rivera A, Kim D, Chen L", ["Alex Rivera"]);
+    expect(c.shown).toEqual([
+      { name: "Rivera A", gsbs: true },
+      { name: "Kim D", gsbs: false },
+      { name: "Chen L", gsbs: false },
+    ]);
+    expect(c.etAl).toBe(false);
+    expect(c.moreGsbs).toEqual([]);
+  });
+
+  it("shortens long lists to the first three, et al., and keeps hidden GSBS authors", () => {
+    const c = citationAuthors("Smith J, Doe A, Lee K, Park S, Wu H, Ng T, Chen L", ["Lisa Chen", "John Smith"]);
+    expect(c.shown.map((a) => a.name)).toEqual(["Smith J", "Doe A", "Lee K"]);
+    expect(c.shown[0].gsbs).toBe(true);
+    expect(c.etAl).toBe(true);
+    expect(c.moreGsbs).toEqual(["Lisa Chen"]);
+  });
+
+  it("understands an author list that was already cut short", () => {
+    const c = citationAuthors("Smith J, Doe A, et al", []);
+    expect(c.shown).toHaveLength(2);
+    expect(c.etAl).toBe(true);
   });
 });

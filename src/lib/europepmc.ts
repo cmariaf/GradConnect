@@ -124,3 +124,38 @@ export function keywordQuery(input: string): string | null {
     .slice(0, 8);
   return words.length ? words.map((w) => `"${w}"`).join(" AND ") : null;
 }
+
+export type CitationAuthor = { name: string; gsbs: boolean };
+
+/**
+ * Formats an author list the way a citation does (AMA style): up to 6 authors are all listed,
+ * longer lists show the first 3 followed by "et al." Authors matching a GSBS author are flagged
+ * so they can be shown in bold; GSBS authors cut off by "et al." are returned in `moreGsbs`.
+ */
+export function citationAuthors(authors: string, gsbsAuthors: string[]) {
+  let names = authors
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  let etAl = false;
+  if (names.length && /^et al\.?$/i.test(names[names.length - 1])) {
+    names = names.slice(0, -1);
+    etAl = true;
+  }
+  if (names.length > 6) {
+    names = names.slice(0, 3);
+    etAl = true;
+  }
+  const matches = (citation: string, full: string) => {
+    const parts = full.trim().split(/\s+/);
+    if (parts.length < 2) return citation.toLowerCase() === full.toLowerCase();
+    const last = parts[parts.length - 1].toLowerCase();
+    const initial = parts[0][0].toLowerCase();
+    const c = citation.toLowerCase();
+    if (!c.startsWith(`${last} `)) return false;
+    return c.slice(last.length + 1).startsWith(initial);
+  };
+  const shown: CitationAuthor[] = names.map((name) => ({ name, gsbs: gsbsAuthors.some((g) => matches(name, g)) }));
+  const moreGsbs = gsbsAuthors.filter((g) => !names.some((n) => matches(n, g)));
+  return { shown, etAl, moreGsbs };
+}

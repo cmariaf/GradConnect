@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/client";
 import { hideHighlightAction } from "@/lib/actions/highlights";
+import { citationAuthors } from "@/lib/europepmc";
 
 /** What a card needs. Saved highlights have an id; live PubMed search results don't. */
 export type HighlightCardData = {
@@ -18,7 +19,7 @@ export type HighlightCardData = {
 const monthYear = (d: string | null) =>
   d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
 
-/** One paper in "GSBS Scientific Highlights". GSBS authors are shown in bold. */
+/** One paper in "GSBS Scientific Highlights". Authors are listed as in a citation, with GSBS authors in bold. */
 export function HighlightCard({
   h,
   sharer,
@@ -28,7 +29,7 @@ export function HighlightCard({
   sharer?: { id: string; name: string } | null;
   canHide?: boolean;
 }) {
-  const gsbs = new Set(h.gsbsAuthors);
+  const cite = citationAuthors(h.authors, h.gsbsAuthors);
   return (
     <article className="group py-5 first:pt-0 last:pb-0">
       <div className="text-xs font-medium uppercase tracking-wide text-muted">
@@ -39,18 +40,21 @@ export function HighlightCard({
           {h.title}
         </a>
       </h3>
-      {h.gsbsAuthors.length > 0 ? (
+      {cite.shown.length > 0 && (
         <p className="mt-1 text-sm text-muted">
-          {h.gsbsAuthors.map((a, i) => (
-            <span key={a}>
+          {cite.shown.map((a, i) => (
+            <span key={`${a.name}-${i}`}>
               {i > 0 && ", "}
-              <strong className="font-semibold text-fg">{a}</strong>
+              {a.gsbs ? <strong className="font-semibold text-fg">{a.name}</strong> : a.name}
             </span>
           ))}
-          {h.authors && !h.authors.split(", ").every((x) => gsbs.has(x)) && <span> and colleagues</span>}
+          {cite.etAl && <span>, et al.</span>}
+          {cite.moreGsbs.length > 0 && (
+            <span className="block text-xs">
+              GSBS: <strong className="font-semibold text-fg">{cite.moreGsbs.join(", ")}</strong>
+            </span>
+          )}
         </p>
-      ) : (
-        h.authors && <p className="mt-1 line-clamp-1 text-sm text-muted">{h.authors}</p>
       )}
       {h.summary && <p className="mt-2 text-sm text-fg">“{h.summary}”</p>}
       <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

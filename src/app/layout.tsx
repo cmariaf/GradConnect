@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { UpdateBanner } from "@/components/update-banner";
 import { config } from "@/lib/config";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       }}>
       <body className="min-h-dvh">
         {children}
+        <UpdateBanner />
         <Toaster richColors position="top-center" closeButton />
       </body>
     </html>

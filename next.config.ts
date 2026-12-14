@@ -8,7 +8,12 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+// Changes on every deploy of new code. Baked into the page's JavaScript at build time, so an open
+// tab can compare its own version with the server's and offer a refresh (see UpdateBanner).
+const appVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.APP_VERSION || String(Date.now());
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: appVersion },
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   serverExternalPackages: ["pg", "nodemailer", "web-push"],

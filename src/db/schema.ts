@@ -56,6 +56,8 @@ export const users = pgTable(
     availableCollaboration: boolean().notNull().default(true),
     availabilityNote: text().notNull().default(""),
     emailNotifications: boolean().notNull().default(true),
+    /** id of the newest "What's new" tour this member has seen (see src/lib/whats-new.ts). */
+    lastSeenUpdate: text(),
     onboarded: boolean().notNull().default(false),
     isAdmin: boolean().notNull().default(false),
     status: userStatus().notNull().default("active"),

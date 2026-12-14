@@ -15,6 +15,13 @@
       "when": 1797105835530,
       "tag": "0001_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797268738778,
+      "tag": "0002_whats_new",
+      "breakpoints": true
     }
   ]
 }

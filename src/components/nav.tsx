@@ -71,7 +71,7 @@ export function AppNav({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+      <header data-tour="header" className="sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-fg">
             <Logo />
@@ -89,6 +89,7 @@ export function AppNav({
                 return (
                   <Link
                     key={l.href}
+                    data-tour={l.href === "/board" ? "board" : undefined}
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
@@ -107,6 +108,7 @@ export function AppNav({
 
           {user.onboarded && (
             <Link
+              data-tour="bell"
               href="/notifications"
               aria-label={bellCount > 0 ? `Notifications (${bellCount} unread)` : "Notifications"}
               aria-current={pathname.startsWith("/notifications") ? "page" : undefined}
@@ -184,6 +186,7 @@ export function AppNav({
               return (
                 <Link
                   key={l.href}
+                  data-tour={l.href === "/board" ? "board" : undefined}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(

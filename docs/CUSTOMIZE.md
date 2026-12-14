@@ -40,3 +40,14 @@ The community guidelines and privacy notice are in `src/app/(public)/guidelines/
 
 If you add something other institutions would find useful, please open a pull request upstream.
 Keep institution-specific values in the config file so everyone can benefit.
+
+## Announcing updates
+
+- **"New update available" banner:** automatic. When new code is deployed, anyone with the site
+  open gets a small banner with a **Refresh** button (checked every few minutes and whenever the
+  app comes back to the foreground).
+- **"What's new" tour:** edit `src/lib/whats-new.ts` and add an entry at the top of `releases`
+  with a new `id` and today's `date`. Each step can point at something on screen with
+  `target` (the value of a `data-tour="…"` attribute, such as `bell`, `board` or `header`) or
+  leave it out for a centered card. Members see the newest tour once; people who join after its
+  date don't see it.

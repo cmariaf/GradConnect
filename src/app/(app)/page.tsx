@@ -102,7 +102,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </Card>
         {hasMore && (
           <Link href="/highlights" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-            See all papers <ArrowRight className="size-3.5" aria-hidden />
+            Search all papers <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         )}
       </section>

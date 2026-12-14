@@ -47,7 +47,10 @@ export function SearchForm({
   defaultValue = "",
   size = "lg",
   className,
+  keep,
 }: {
+  /** Other URL settings to keep when searching, e.g. active filters. */
+  keep?: Record<string, string>;
   /** Page to search, e.g. "/highlights". The text is sent as ?q=… */
   action: string;
   placeholder: string;
@@ -67,8 +70,12 @@ export function SearchForm({
       onSubmit={(e) => {
         e.preventDefault();
         input.current?.blur(); // hides the phone keyboard
+        const params = new URLSearchParams();
         const q = (input.current?.value ?? "").trim();
-        go(q ? `${action}?q=${encodeURIComponent(q)}` : action);
+        if (q) params.set("q", q);
+        for (const [k, v] of Object.entries(keep ?? {})) if (v) params.set(k, v);
+        const s = params.toString();
+        go(s ? `${action}?${s}` : action);
       }}
     >
       <div className="relative min-w-0 flex-1">

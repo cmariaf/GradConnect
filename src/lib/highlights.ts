@@ -89,11 +89,15 @@ export async function lookupPaper(input: string): Promise<LookupResult> {
  * Searches all of PubMed (via Europe PMC) for papers with a GSBS author that match the keywords,
  * from any year. Returns null if the search couldn't run (e.g. the service is down).
  */
-export async function searchGsbsPapers(q: string, limit = 25): Promise<Paper[] | null> {
+export async function searchGsbsPapers(q: string, opts: { since?: string | null } = {}, limit = 25): Promise<Paper[] | null> {
   const keywords = keywordQuery(q);
-  if (!keywords) return [];
+  const since = opts.since && /^\d{4}-\d{2}-\d{2}$/.test(opts.since) ? opts.since : null;
+  if (!keywords && !since) return [];
+  const parts = [`(${config.highlights.affiliationQuery})`];
+  if (keywords) parts.push(`(${keywords})`);
+  if (since) parts.push(`FIRST_PDATE:[${since} TO 3000-12-31]`);
   try {
-    const results = await searchEpmc(`(${config.highlights.affiliationQuery}) AND (${keywords})`, limit, 3600);
+    const results = await searchEpmc(parts.join(" AND "), limit, 3600);
     return results
       .map((r) => parseEpmcResult(r, config.highlights.affiliationMatch))
       .filter((p): p is Paper => p !== null)

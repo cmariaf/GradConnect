@@ -30,11 +30,13 @@ export async function questionsForMe(userId: string, limit: number) {
 }
 
 /** Visible highlights, newest first, with the name of whoever shared each one. */
-export async function listHighlights(limit: number, q = "") {
+export async function listHighlights(limit: number, q = "", opts: { since?: string | null; sharedOnly?: boolean } = {}) {
   // Every word must appear somewhere in the title, authors, journal or note.
   const words = q.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}\-+.']*/gu)?.slice(0, 8) ?? [];
   const haystack = sql`lower(${highlights.title} || ' ' || ${highlights.authors} || ' ' || ${highlights.journal} || ' ' || ${highlights.summary} || ' ' || array_to_string(${highlights.gsbsAuthors}, ' '))`;
   const conditions: SQL[] = [eq(highlights.hidden, false)];
+  if (opts.sharedOnly) conditions.push(eq(highlights.source, "member"));
+  if (opts.since) conditions.push(sql`${highlights.publishedOn} >= ${opts.since}`);
   for (const w of words) conditions.push(sql`${haystack} LIKE ${`%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`);
   const rows = await db
     .select()

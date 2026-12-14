@@ -32,7 +32,7 @@ export const releases: Release[] = [
       {
         target: "highlights",
         title: "A new home page",
-        body: "GradConnect now opens here: anything that needs you, plus new papers from GSBS students and labs, with links to read them.",
+        body: "GradConnect now opens here: anything that needs you, plus a search for papers by GSBS students and labs in your research area.",
       },
       {
         target: "share-paper",

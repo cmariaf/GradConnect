@@ -1,19 +1,26 @@
-import { ArrowRight, Inbox, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
+import { ArrowRight, CalendarDays, Inbox, MessageCircle, MessagesSquare, Newspaper, Users } from "lucide-react";
 import type { Metadata } from "next";
-import { SearchForm } from "@/components/search-form";
 import Link from "next/link";
 import { after } from "next/server";
-import { HighlightCard } from "@/components/highlight-card";
+import { SearchChip, SearchForm } from "@/components/search-form";
 import { SharePaperButton } from "@/components/share-paper-button";
 import { Alert, Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { navCounts } from "@/lib/counts";
 import { refreshHighlightsIfStale } from "@/lib/highlights";
-import { listHighlights, questionsForMe } from "@/lib/home";
+import { questionsForMe } from "@/lib/home";
 import { firstName } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Home" };
+
+const PAPER_SUGGESTIONS = ["immunotherapy", "CRISPR", "single-cell", "metabolism"];
+
+const PAPER_BROWSE = [
+  { href: "/highlights?browse=latest", title: "Latest papers", icon: Newspaper, tone: "text-brand" },
+  { href: "/highlights?since=1y", title: "This past year", icon: CalendarDays, tone: "text-sky-600" },
+  { href: "/highlights?source=shared", title: "Shared by members", icon: Users, tone: "text-accent" },
+];
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const me = await requireUser();
@@ -36,7 +43,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       title: `${counts.requests} ${counts.requests === 1 ? "request needs" : "requests need"} your reply`,
     });
   }
-  const [questions, { items, hasMore }] = await Promise.all([questionsForMe(me.id, 3 - forYou.length), listHighlights(5)]);
+  const questions = await questionsForMe(me.id, 3 - forYou.length);
   for (const q of questions) {
     forYou.push({ href: `/board/${q.id}`, icon: <MessagesSquare className="size-4" />, title: q.title, detail: `Asks about ${q.tag}, which you know` });
   }
@@ -85,26 +92,32 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className="flex items-end justify-between gap-3" data-tour="highlights">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">{config.highlights.title}</h2>
-            <p className="mt-0.5 text-sm text-muted">New papers from {config.institution.shortName} students and labs.</p>
+            <p className="mt-0.5 text-sm text-muted">Find papers by {config.institution.shortName} students and labs in your research area.</p>
           </div>
           <SharePaperButton />
         </div>
         <SearchForm action="/highlights" size="sm" ariaLabel="Search papers" placeholder="Search papers in your research area…" className="mt-4" />
-        <Card className="mt-3 divide-y divide-line p-5 sm:p-6">
-          {items.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted">
-              <Newspaper className="mx-auto mb-2 size-6" aria-hidden />
-              No papers yet. Recent publications will appear here shortly, or share one yourself!
-            </div>
-          ) : (
-            items.map(({ h, sharer }) => <HighlightCard key={h.id} h={h} sharer={sharer} canHide={me.isAdmin || h.sharedBy === me.id} />)
-          )}
-        </Card>
-        {hasMore && (
-          <Link href="/highlights" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-            Search all papers <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">Try:</span>
+          {PAPER_SUGGESTIONS.map((s) => (
+            <SearchChip key={s} href={`/highlights?q=${encodeURIComponent(s)}`}>
+              {s}
+            </SearchChip>
+          ))}
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {PAPER_BROWSE.map((b) => (
+            <Link
+              key={b.href}
+              href={b.href}
+              className="group flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2.5 text-sm font-medium shadow-xs transition hover:border-brand"
+            >
+              <b.icon className={`size-4 shrink-0 ${b.tone}`} aria-hidden />
+              <span className="flex-1">{b.title}</span>
+              <ArrowRight className="size-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

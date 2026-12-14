@@ -1,151 +1,113 @@
-import { SearchX, Sparkles } from "lucide-react";
+import { ArrowRight, Inbox, MessageCircle, MessagesSquare, Newspaper, Search } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ProfileCard } from "@/components/profile-card";
-import { SearchBar } from "@/components/search-bar";
-import { Alert, EmptyState, LinkButton } from "@/components/ui";
+import { after } from "next/server";
+import { HighlightCard } from "@/components/highlight-card";
+import { SharePaperButton } from "@/components/share-paper-button";
+import { Alert, Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { memberCount, userSkillList } from "@/lib/catalog";
-import { config, ROLES } from "@/lib/config";
-import { searchProfiles } from "@/lib/search";
+import { config } from "@/lib/config";
+import { navCounts } from "@/lib/counts";
+import { refreshHighlightsIfStale } from "@/lib/highlights";
+import { listHighlights, questionsForMe } from "@/lib/home";
+import { firstName } from "@/lib/utils";
 
-const SUGGESTIONS = ["Flow cytometry", "Single-cell RNA-seq", "Mouse surgery", "CRISPR", "R programming", "Confocal", "Organoids", "Grant writing"];
+export const metadata: Metadata = { title: "Home" };
 
-function one(v: string | string[] | undefined) {
-  return typeof v === "string" ? v : Array.isArray(v) ? (v[0] ?? "") : "";
-}
-
-export default async function SearchPage({ searchParams }: PageProps<"/">) {
-  const user = await requireUser();
+export default async function HomePage({ searchParams }: PageProps<"/">) {
+  const me = await requireUser();
   const sp = await searchParams;
-  const q = one(sp.q).slice(0, 200);
-  const kindRaw = one(sp.kind);
-  const kind = kindRaw === "mentoring" || kindRaw === "collaboration" ? kindRaw : "any";
-  const role = ROLES.some((r) => r.key === one(sp.role)) ? one(sp.role) : "";
-  const programs: readonly string[] = config.programs;
-  const program = programs.includes(one(sp.program)) ? one(sp.program) : "";
-  const includeUnavailable = one(sp.all) === "1";
-  const page = Math.max(1, Number.parseInt(one(sp.page) || "1", 10) || 1);
+  after(refreshHighlightsIfStale);
 
-  const [{ results, total, pageCount }, members, mySkills] = await Promise.all([
-    searchProfiles(user.id, { q, kind, role, program, includeUnavailable, page }),
-    memberCount(),
-    userSkillList(user.id),
-  ]);
-  const hasFilters = Boolean(q || role || program || kind !== "any" || includeUnavailable);
-
-  const pageHref = (n: number, all = includeUnavailable) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (kind !== "any") params.set("kind", kind);
-    if (role) params.set("role", role);
-    if (program) params.set("program", program);
-    if (all) params.set("all", "1");
-    if (n > 1) params.set("page", String(n));
-    const s = params.toString();
-    return s ? `/?${s}` : "/";
-  };
+  const counts = await navCounts(me.id);
+  const forYou: { href: string; icon: React.ReactNode; title: string; detail?: string }[] = [];
+  if (counts.messages > 0) {
+    forYou.push({
+      href: "/messages",
+      icon: <MessageCircle className="size-4" />,
+      title: `${counts.messages} unread ${counts.messages === 1 ? "conversation" : "conversations"}`,
+    });
+  }
+  if (counts.requests > 0) {
+    forYou.push({
+      href: "/requests",
+      icon: <Inbox className="size-4" />,
+      title: `${counts.requests} ${counts.requests === 1 ? "request needs" : "requests need"} your reply`,
+    });
+  }
+  const [questions, { items, hasMore }] = await Promise.all([questionsForMe(me.id, 3 - forYou.length), listHighlights(5)]);
+  for (const q of questions) {
+    forYou.push({ href: `/board/${q.id}`, icon: <MessagesSquare className="size-4" />, title: q.title, detail: `Asks about ${q.tag}, which you know` });
+  }
 
   return (
-    <div>
-      {one(sp.welcome) === "1" && (
+    <div className="mx-auto max-w-3xl">
+      {sp.welcome === "1" && (
         <Alert tone="green" className="mb-6">
-          <span className="font-medium">Your profile is live!</span> Search for anyone who can help you, or browse the
-          community board.
+          <span className="font-medium">Your profile is live!</span> Find someone who can help you, or ask the whole
+          community on the Board.
         </Alert>
       )}
-      {one(sp.welcome) !== "1" && mySkills.length === 0 && (
-        <Alert tone="blue" className="mb-6">
-          Your profile doesn&apos;t list any skills yet, so nobody can find you by technique.{" "}
-          <Link href="/profile/edit" className="font-medium underline">
-            Add your skills
-          </Link>
-        </Alert>
-      )}
-      <section className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Who can help with…</h1>
-        <p className="mt-1.5 text-sm text-muted sm:text-base">
-          Search {members} {members === 1 ? "member" : "members"} by technique, model, software, research area, name, lab
-          or department.
-        </p>
-        <div className="mt-5">
-          <SearchBar
-            initial={{ q, kind, role, program, all: includeUnavailable }}
-            roles={ROLES.map((r) => ({ key: r.key, label: r.label }))}
-            programs={[...programs]}
+
+      <section>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hi, {firstName(me.name)} 👋</h1>
+        <form action="/people" className="relative mt-4">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            name="q"
+            type="search"
+            aria-label="Search people by skill"
+            placeholder="What do you need help with? e.g. flow cytometry, R"
+            className="h-12 w-full rounded-2xl border border-line bg-card pl-11 pr-4 text-base text-fg shadow-xs placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
           />
-        </div>
-        {!q && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted">Try:</span>
-            {SUGGESTIONS.map((s) => (
-              <Link
-                key={s}
-                href={`/?q=${encodeURIComponent(s)}`}
-                className="rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-fg hover:border-brand hover:text-brand"
-              >
-                {s}
-              </Link>
-            ))}
-          </div>
-        )}
+        </form>
+        <Link href="/people" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+          Browse everyone <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
       </section>
 
-      <div className="mb-4 flex items-center justify-between text-sm text-muted">
-        <span aria-live="polite">
-          {q ? `${total} ${total === 1 ? "result" : "results"} for “${q}”` : `${total} ${total === 1 ? "person" : "people"}${includeUnavailable ? "" : " available"}`}
-        </span>
-        {hasFilters && (
-          <Link href="/" className="font-medium text-brand hover:underline">
-            Clear search
+      {forYou.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">For you</h2>
+          <Card className="mt-3 divide-y divide-line overflow-hidden">
+            {forYou.map((f) => (
+              <Link key={f.href} href={f.href} className="flex items-center gap-3 px-4 py-3 hover:bg-subtle">
+                <span className="rounded-xl bg-brand-soft p-2 text-brand">{f.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-fg">{f.title}</span>
+                  {f.detail && <span className="block truncate text-xs text-muted">{f.detail}</span>}
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+              </Link>
+            ))}
+          </Card>
+        </section>
+      )}
+
+      <section className="mt-10">
+        <div className="flex items-end justify-between gap-3" data-tour="highlights">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">{config.highlights.title}</h2>
+            <p className="mt-0.5 text-sm text-muted">New papers from {config.institution.shortName} students and labs.</p>
+          </div>
+          <SharePaperButton />
+        </div>
+        <Card className="mt-4 divide-y divide-line p-5 sm:p-6">
+          {items.length === 0 ? (
+            <div className="py-6 text-center text-sm text-muted">
+              <Newspaper className="mx-auto mb-2 size-6" aria-hidden />
+              No papers yet. Recent publications will appear here shortly, or share one yourself!
+            </div>
+          ) : (
+            items.map(({ h, sharer }) => <HighlightCard key={h.id} h={h} sharer={sharer} canHide={me.isAdmin || h.sharedBy === me.id} />)
+          )}
+        </Card>
+        {hasMore && (
+          <Link href="/highlights" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+            See all highlights <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         )}
-      </div>
-
-      {results.length === 0 ? (
-        <EmptyState icon={<SearchX className="size-6" />} title="No one found yet">
-          <p>
-            Try a broader term or a synonym{!includeUnavailable && ", or include people who aren't taking requests right now"}.
-            You can also ask everyone at once on the community board.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {!includeUnavailable && (
-              <LinkButton variant="secondary" href={pageHref(1, true)}>
-                Include unavailable
-              </LinkButton>
-            )}
-            <LinkButton href={`/board/new${q ? `?title=${encodeURIComponent(`Anyone know about ${q}?`)}` : ""}`}>
-              <Sparkles className="size-4" /> Ask the community
-            </LinkButton>
-          </div>
-        </EmptyState>
-      ) : (
-        <>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((p) => (
-              <li key={p.id}>
-                <ProfileCard p={p} />
-              </li>
-            ))}
-          </ul>
-          {pageCount > 1 && (
-            <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-2">
-              {page > 1 && (
-                <LinkButton variant="secondary" href={pageHref(page - 1)}>
-                  Previous
-                </LinkButton>
-              )}
-              <span className="px-3 text-sm text-muted">
-                Page {page} of {pageCount}
-              </span>
-              {page < pageCount && (
-                <LinkButton variant="secondary" href={pageHref(page + 1)}>
-                  Next
-                </LinkButton>
-              )}
-            </nav>
-          )}
-        </>
-      )}
+      </section>
     </div>
   );
 }

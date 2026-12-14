@@ -106,7 +106,7 @@ test("no page scrolls sideways (mobile layout)", async ({ page }) => {
     await page.waitForURL(/welcome=1/);
   }
   const [alex] = await query<{ id: string }>(`SELECT id FROM users WHERE name = 'Alex Rivera'`);
-  for (const path of ["/", "/?q=flow", `/people/${alex.id}`, `/people/${alex.id}/request`, "/board", "/board/new", "/requests", "/messages", "/impact", "/settings", "/profile/edit"]) {
+  for (const path of ["/", "/people", "/people?q=flow", "/highlights", `/people/${alex.id}`, `/people/${alex.id}/request`, "/board", "/board/new", "/requests", "/messages", "/impact", "/settings", "/profile/edit"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);

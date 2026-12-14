@@ -38,6 +38,21 @@ const config = {
    */
   allowedEmailDomains: ["uth.tmc.edu", "mdanderson.org"],
 
+  /**
+   * "GSBS Scientific Highlights" on the home page. Recent papers are imported automatically from
+   * PubMed (searched through Europe PMC) using this author-affiliation query, and members can
+   * share their own. Authors whose affiliation contains `affiliationMatch` are highlighted.
+   * Set `autoImport: false` to only show papers members share.
+   */
+  highlights: {
+    title: "GSBS Scientific Highlights",
+    autoImport: true,
+    affiliationQuery: 'AFF:"Graduate School of Biomedical Sciences" AND AFF:"Houston"',
+    affiliationMatch: "Graduate School of Biomedical Sciences",
+    /** How far back the automatic import looks. */
+    lookbackDays: 120,
+  },
+
   /** Where people can report bugs or ask questions. Shown on the welcome page. */
   contactEmail: "gradconnect.gsbs@gmail.com",
 

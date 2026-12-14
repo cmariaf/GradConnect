@@ -15,6 +15,27 @@ export type Tour = { id: string; label: string; steps: TourStep[] };
 
 export const releases: Release[] = [
   {
+    id: "2026-12-home",
+    date: "2026-12-14",
+    steps: [
+      {
+        target: "highlights",
+        title: "A new home page",
+        body: "GradConnect now opens here: anything that needs you, plus new papers from GSBS students and labs, with links to read them.",
+      },
+      {
+        target: "share-paper",
+        title: "Share your paper",
+        body: "Published something, or spotted a great GSBS paper? Paste the DOI or link and it shows up for everyone.",
+      },
+      {
+        target: "people",
+        title: "Find people moved here",
+        body: "The full member list, with the Anyone / Mentoring / Collaboration filters, is now under Find people.",
+      },
+    ],
+  },
+  {
     id: "2026-12-feedback",
     date: "2026-12-14",
     steps: [

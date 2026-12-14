@@ -35,7 +35,7 @@ export function SearchBar({
     if (v.program) params.set("program", v.program);
     if (v.all) params.set("all", "1");
     const s = params.toString();
-    start(() => router.push(s ? `/?${s}` : "/"));
+    start(() => router.push(s ? `/people?${s}` : "/people"));
   }
 
   return (

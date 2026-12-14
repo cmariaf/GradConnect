@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { markUpdateSeenAction } from "@/lib/actions/whats-new";
 import type { Tour } from "@/lib/whats-new";
@@ -22,6 +23,8 @@ function findTarget(name: string): HTMLElement | null {
 
 /** A short guided tour of what changed in the latest update, shown once per member. */
 export function WhatsNewTour({ release }: { release: Tour }) {
+  // Tours start on the home page, where everything they point at is on screen.
+  const onHome = usePathname() === "/";
   const [open, setOpen] = useState(true);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -40,9 +43,13 @@ export function WhatsNewTour({ release }: { release: Tour }) {
   }, [current.target]);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || !onHome) return;
     const el = current.target ? findTarget(current.target) : null;
-    el?.scrollIntoView({ block: "nearest" });
+    if (el) {
+      const r = el.getBoundingClientRect();
+      // Bring it on screen, below the sticky top bar.
+      if (r.top < 72 || r.bottom > window.innerHeight - 80) el.scrollIntoView({ block: "center" });
+    }
     const raf = requestAnimationFrame(() => {
       measure();
       setReady(true);
@@ -54,7 +61,7 @@ export function WhatsNewTour({ release }: { release: Tour }) {
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };
-  }, [open, current.target, measure]);
+  }, [open, onHome, current.target, measure]);
 
   useEffect(() => {
     if (ready) nextRef.current?.focus();
@@ -76,7 +83,7 @@ export function WhatsNewTour({ release }: { release: Tour }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, finish, last, step]);
 
-  if (!open || !ready) return null;
+  if (!open || !ready || !onHome) return null;
 
   // Where the card goes: below the target if there's room, otherwise above. Centered with no target.
   const cardW = Math.min(CARD_W, viewport.w - 32);
@@ -85,13 +92,18 @@ export function WhatsNewTour({ release }: { release: Tour }) {
   if (rect) {
     const centerX = rect.left + rect.width / 2;
     const left = Math.max(16, Math.min(viewport.w - cardW - 16, centerX - cardW / 2));
-    const below = rect.top + rect.height + ARROW_GAP + 200 < viewport.h || rect.top < viewport.h / 2;
-    if (below) {
+    const CARD_H = 230; // roughly, enough for the longest step on a phone
+    const fitsBelow = rect.top + rect.height + ARROW_GAP + CARD_H <= viewport.h;
+    const fitsAbove = rect.top - ARROW_GAP - CARD_H >= 0;
+    if (fitsBelow) {
       cardStyle = { top: rect.top + rect.height + ARROW_GAP, left, width: cardW };
       arrow = { x: centerX, y: rect.top + rect.height + 6, up: true };
-    } else {
+    } else if (fitsAbove) {
       cardStyle = { bottom: viewport.h - rect.top + ARROW_GAP, left, width: cardW };
       arrow = { x: centerX, y: rect.top - ARROW_GAP + 4, up: false };
+    } else {
+      // Too tall to fit either way: dock the card at the bottom of the screen.
+      cardStyle = { bottom: 16, left, width: cardW };
     }
   } else {
     cardStyle = { top: "50%", left: "50%", width: cardW, transform: "translate(-50%, -50%)" };

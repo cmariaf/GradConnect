@@ -1,6 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   pgEnum,
@@ -330,6 +331,37 @@ export const feedback = pgTable(
   (t) => [index("feedback_created_idx").on(t.createdAt)],
 );
 
+/**
+ * "GSBS Scientific Highlights": papers imported automatically from PubMed (via Europe PMC) or
+ * shared by members. `key` de-duplicates: "doi:<lowercase doi>", else "pmid:<id>".
+ */
+export const highlights = pgTable(
+  "highlights",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    key: text().notNull(),
+    source: text().notNull(), // "pubmed" | "member"
+    title: text().notNull(),
+    authors: text().notNull().default(""),
+    gsbsAuthors: text().array().notNull().default(sql`'{}'::text[]`),
+    journal: text().notNull().default(""),
+    publishedOn: date({ mode: "string" }),
+    url: text().notNull(),
+    summary: text().notNull().default(""),
+    sharedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    hidden: boolean().notNull().default(false),
+    createdAt: now(),
+  },
+  (t) => [uniqueIndex("highlights_key_unique").on(t.key), index("highlights_published_idx").on(t.publishedOn)],
+);
+
+/** Small key/value store for background bookkeeping (e.g. when highlights were last fetched). */
+export const appState = pgTable("app_state", {
+  key: text().primaryKey(),
+  value: text().notNull().default(""),
+  updatedAt: now(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   skills: many(userSkills),
 }));
@@ -342,6 +374,7 @@ export const userSkillsRelations = relations(userSkills, ({ one }) => ({
 }));
 
 export type User = typeof users.$inferSelect;
+export type Highlight = typeof highlights.$inferSelect;
 export type Skill = typeof skills.$inferSelect;
 export type UserSkill = typeof userSkills.$inferSelect;
 export type Request = typeof requests.$inferSelect;

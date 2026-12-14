@@ -11,10 +11,16 @@ describe("pendingTour", () => {
   });
 
   it("shows only the updates a member missed", () => {
-    const tour = pendingTour({ lastSeenUpdate: "2026-12-notifications", createdAt: before })!;
+    const tour = pendingTour({ lastSeenUpdate: "2026-12-feedback", createdAt: before })!;
     expect(tour.id).toBe(releases[0].id);
     expect(tour.label).toBe("New update");
-    expect(titles(tour)).toEqual(["✨ What's new in GradConnect", "Send us feedback", "That's it! 🎉"]);
+    expect(titles(tour)).toEqual([
+      "✨ What's new in GradConnect",
+      "A new home page",
+      "Share your paper",
+      "Find people moved here",
+      "That's it! 🎉",
+    ]);
   });
 
   it("shows everything, oldest first, to an existing member who saw nothing", () => {
@@ -25,6 +31,9 @@ describe("pendingTour", () => {
       "Questions reach the right people",
       "Pull down to refresh",
       "Send us feedback",
+      "A new home page",
+      "Share your paper",
+      "Find people moved here",
       "That's it! 🎉",
     ]);
   });
@@ -33,10 +42,10 @@ describe("pendingTour", () => {
     const tour = pendingTour({ lastSeenUpdate: null, createdAt: after })!;
     expect(tour.label).toBe("Quick tour");
     expect(titles(tour)[0]).toBe("👋 Welcome to GradConnect!");
-    expect(tour.steps).toHaveLength(6);
+    expect(tour.steps).toHaveLength(9);
   });
 
   it("treats an unknown seen id as nothing seen", () => {
-    expect(pendingTour({ lastSeenUpdate: "removed-release", createdAt: before })!.steps).toHaveLength(6);
+    expect(pendingTour({ lastSeenUpdate: "removed-release", createdAt: before })!.steps).toHaveLength(9);
   });
 });

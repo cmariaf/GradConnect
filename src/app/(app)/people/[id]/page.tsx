@@ -117,7 +117,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
                           key={s.id}
                           className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5 text-sm"
                         >
-                          <Link href={`/?q=${encodeURIComponent(s.name)}`} className="font-medium hover:text-brand">
+                          <Link href={`/people?q=${encodeURIComponent(s.name)}`} className="font-medium hover:text-brand">
                             {s.name}
                           </Link>
                           <Badge tone={LEVEL_TONE[s.level]} className="capitalize">

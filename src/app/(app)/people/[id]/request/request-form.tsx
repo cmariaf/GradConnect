@@ -70,7 +70,7 @@ export function RequestForm({
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <LinkButton href="/requests">View my requests</LinkButton>
-          <LinkButton href="/" variant="secondary">
+          <LinkButton href="/people" variant="secondary">
             Back to search
           </LinkButton>
         </div>

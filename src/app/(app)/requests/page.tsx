@@ -80,7 +80,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
         <EmptyState icon={tab === "sent" ? <Send className="size-6" /> : <Inbox className="size-6" />} title={tab === "sent" ? "No requests sent yet" : "No requests yet"}>
           {tab === "sent" ? (
             <>
-              Find someone on the <Link href="/" className="text-brand hover:underline">search page</Link> and press “Request mentoring”.
+              Find someone on the <Link href="/people" className="text-brand hover:underline">Find people</Link> and press “Request mentoring”.
             </>
           ) : (
             "When someone asks you for help, it will show up here. Make sure your profile lists your skills!"

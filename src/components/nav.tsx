@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Bell, Inbox, LogOut, MessageCircle, MessagesSquare, Search, Settings, Shield, UserRound } from "lucide-react";
+import { Award, Bell, House, Inbox, LogOut, MessageCircle, MessagesSquare, Search, Settings, Shield, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,11 +11,11 @@ import { Avatar } from "./ui";
 import config from "../../gradconnect.config";
 
 const LINKS = [
-  { href: "/", label: "Find people", short: "Search", icon: Search, match: (p: string) => p === "/" || p.startsWith("/people") },
+  { href: "/", label: "Home", short: "Home", icon: House, match: (p: string) => p === "/" || p.startsWith("/highlights") },
+  { href: "/people", label: "Find people", short: "Search", icon: Search, match: (p: string) => p.startsWith("/people") },
   { href: "/board", label: "Ask the community", short: "Board", icon: MessagesSquare, match: (p: string) => p.startsWith("/board") },
   { href: "/messages", label: "Messages", short: "Messages", icon: MessageCircle, match: (p: string) => p.startsWith("/messages"), count: "messages" as const },
   { href: "/requests", label: "Requests", short: "Requests", icon: Inbox, match: (p: string) => p.startsWith("/requests"), count: "requests" as const },
-  { href: "/impact", label: "My impact", short: "Impact", icon: Award, match: (p: string) => p.startsWith("/impact") },
 ];
 
 export function AppNav({
@@ -90,7 +90,7 @@ export function AppNav({
                 return (
                   <Link
                     key={l.href}
-                    data-tour={l.href === "/board" ? "board" : undefined}
+                    data-tour={l.href === "/board" ? "board" : l.href === "/people" ? "people" : undefined}
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
@@ -154,6 +154,11 @@ export function AppNav({
                   </MenuLink>
                 )}
                 {user.onboarded && (
+                  <MenuLink href="/impact" icon={<Award className="size-4" />}>
+                    My impact
+                  </MenuLink>
+                )}
+                {user.onboarded && (
                   <MenuLink href="/settings" icon={<Settings className="size-4" />}>
                     Settings
                   </MenuLink>
@@ -190,7 +195,7 @@ export function AppNav({
               return (
                 <Link
                   key={l.href}
-                  data-tour={l.href === "/board" ? "board" : undefined}
+                  data-tour={l.href === "/board" ? "board" : l.href === "/people" ? "people" : undefined}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(

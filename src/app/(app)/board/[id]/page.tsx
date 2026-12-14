@@ -83,7 +83,7 @@ export default async function PostPage({ params }: PageProps<"/board/[id]">) {
             </Badge>
           )}
           {post.tags.map((t) => (
-            <Link key={t} href={`/?q=${encodeURIComponent(t)}`} title={`Find people who know ${t}`}>
+            <Link key={t} href={`/people?q=${encodeURIComponent(t)}`} title={`Find people who know ${t}`}>
               <Badge className="hover:text-brand">{t}</Badge>
             </Link>
           ))}

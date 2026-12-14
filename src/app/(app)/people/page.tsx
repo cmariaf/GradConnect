@@ -2,6 +2,7 @@ import { ArrowRight, GraduationCap, Handshake, School, SearchX, Sparkles, Users 
 import Link from "next/link";
 import { ProfileCard } from "@/components/profile-card";
 import { SearchBar } from "@/components/search-bar";
+import { SearchChip } from "@/components/search-form";
 import { Alert, EmptyState, LinkButton } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { memberCount, userSkillList } from "@/lib/catalog";
@@ -100,13 +101,9 @@ export default async function SearchPage({ searchParams }: PageProps<"/people">)
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Try:</span>
             {SUGGESTIONS.map((s) => (
-              <Link
-                key={s}
-                href={`/people?q=${encodeURIComponent(s)}`}
-                className="rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-fg hover:border-brand hover:text-brand"
-              >
+              <SearchChip key={s} href={`/people?q=${encodeURIComponent(s)}`}>
                 {s}
-              </Link>
+              </SearchChip>
             ))}
           </div>
         )}

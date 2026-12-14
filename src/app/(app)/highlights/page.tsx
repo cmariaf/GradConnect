@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
@@ -7,6 +6,7 @@ import { SharePaperButton } from "@/components/share-paper-button";
 import { Card, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { config } from "@/lib/config";
+import { SearchChip, SearchForm } from "@/components/search-form";
 import { refreshHighlightsIfStale, searchGsbsPapers } from "@/lib/highlights";
 import { listHighlights } from "@/lib/home";
 
@@ -35,28 +35,21 @@ export default async function HighlightsPage({ searchParams }: PageProps<"/highl
         actions={<SharePaperButton />}
       />
 
-      <form action="/highlights" className="relative mb-3" role="search">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
-        <input
-          name="q"
-          type="search"
-          defaultValue={q}
-          aria-label="Search papers"
-          placeholder="Search papers by topic, technique or author…"
-          className="h-12 w-full rounded-2xl border border-line bg-card pl-11 pr-4 text-base text-fg shadow-xs placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
-        />
-      </form>
+      <SearchForm
+        key={q}
+        action="/highlights"
+        defaultValue={q}
+        ariaLabel="Search papers"
+        placeholder="Search papers by topic, technique or author…"
+        className="mb-3"
+      />
       {!q ? (
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Try:</span>
           {SUGGESTIONS.map((s) => (
-            <Link
-              key={s}
-              href={`/highlights?q=${encodeURIComponent(s)}`}
-              className="rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-fg hover:border-brand hover:text-brand"
-            >
+            <SearchChip key={s} href={`/highlights?q=${encodeURIComponent(s)}`}>
               {s}
-            </Link>
+            </SearchChip>
           ))}
         </div>
       ) : (

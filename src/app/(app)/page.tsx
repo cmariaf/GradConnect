@@ -1,5 +1,6 @@
-import { ArrowRight, Inbox, MessageCircle, MessagesSquare, Newspaper, Search } from "lucide-react";
+import { ArrowRight, Inbox, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
 import type { Metadata } from "next";
+import { SearchForm } from "@/components/search-form";
 import Link from "next/link";
 import { after } from "next/server";
 import { HighlightCard } from "@/components/highlight-card";
@@ -51,16 +52,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       <section>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hi, {firstName(me.name)} 👋</h1>
-        <form action="/people" className="relative mt-4">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            name="q"
-            type="search"
-            aria-label="Search people by skill"
-            placeholder="What do you need help with? e.g. flow cytometry, R"
-            className="h-12 w-full rounded-2xl border border-line bg-card pl-11 pr-4 text-base text-fg shadow-xs placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
-          />
-        </form>
+        <SearchForm
+          action="/people"
+          ariaLabel="Search people by skill"
+          placeholder="What do you need help with? e.g. flow cytometry, R"
+          className="mt-4"
+        />
         <Link href="/people" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
           Browse everyone <ArrowRight className="size-3.5" aria-hidden />
         </Link>
@@ -92,16 +89,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </div>
           <SharePaperButton />
         </div>
-        <form action="/highlights" className="relative mt-4" role="search">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            name="q"
-            type="search"
-            aria-label="Search papers"
-            placeholder="Search papers in your research area…"
-            className="h-10 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-sm text-fg placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
-          />
-        </form>
+        <SearchForm action="/highlights" size="sm" ariaLabel="Search papers" placeholder="Search papers in your research area…" className="mt-4" />
         <Card className="mt-3 divide-y divide-line p-5 sm:p-6">
           {items.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted">

@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Loader2, Search, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
+import { SearchingIndicator } from "./search-form";
 import { Button, Select } from "./ui";
 
 type Initial = { q: string; kind: string; role: string; program: string; all: boolean; students: boolean };
@@ -46,6 +47,7 @@ export function SearchBar({
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
+          (document.activeElement as HTMLElement | null)?.blur(); // hides the phone keyboard
           go();
         }}
         className="flex gap-2"
@@ -54,6 +56,7 @@ export function SearchBar({
           <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
           <input
             type="search"
+            enterKeyHint="search"
             name="q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -64,8 +67,10 @@ export function SearchBar({
           />
         </div>
         <Button type="submit" size="lg" className="h-14 rounded-2xl px-6" disabled={pending}>
+          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {pending ? "Searching…" : "Search"}
         </Button>
+        <SearchingIndicator active={pending} />
       </form>
 
       <div className="flex flex-wrap items-center gap-2">
